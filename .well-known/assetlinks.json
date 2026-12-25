@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.netlify.smc_analyze.twa",
+      "sha256_cert_fingerprints": [
+        "E2:71:C9:B0:2F:79:C0:63:4C:33:E7:5C:07:20:E3:0C:12:22:2A:B8:5D:19:23:30:D8:F3:E7:3F:EE:C5:17:EE"
+      ]
+    }
+  }
+]
