@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-  <title>SMC Top-Down Analyzer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SMC Analyzer</title>
   <meta name="description" content="Terminal de análisis Smart Money Concepts multi-temporalidad conectada a Binance Futures en vivo y Gemini IA." />
   <meta name="theme-color" content="#0B0E11" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -16,11 +16,12 @@
   <style>
     :root {
       --bg-main: #0B0E11;
-      --bg-card: #181A20;
-      --bg-card-2: #1E2329;
+      --bg-surface: #14181F;
+      --bg-card: #181C24;
+      --bg-card-2: #1F2530;
       --bg-input: #0F1318;
-      --border: #2B3139;
-      --border-soft: rgba(255, 255, 255, 0.08);
+      --border: #262C36;
+      --border-soft: rgba(255, 255, 255, 0.06);
       --text-main: #EAECEF;
       --text-dim: #848E9C;
       --gold: #F0B90B;
@@ -31,191 +32,235 @@
       --red-dim: rgba(246, 70, 93, 0.14);
       --blue: #38BDF8;
       --purple: #A78BFA;
-      --radius: 12px;
-      --radius-sm: 8px;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --nav-h: 64px;
+      --topbar-h: 54px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
     html, body {
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
       background: var(--bg-main);
       color: var(--text-main);
       font-family: var(--font-sans);
       font-size: 14px;
       line-height: 1.45;
-      min-height: 100vh;
-      overflow-x: hidden;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    input, select, textarea, .selectable {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
     }
 
     button, input, select { font-family: inherit; color: inherit; }
     button { cursor: pointer; border: none; background: none; }
     svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 
-    .container {
-      max-width: 1120px;
+    /* ==================== NATIVE APP SHELL ==================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 12px 12px 48px;
+      background: var(--bg-main);
+      position: relative;
+      overflow: hidden;
     }
 
-    /* Update Banner */
-    .update-banner {
-      display: none;
+    /* Fixed Top App Bar */
+    .top-bar {
+      flex-shrink: 0;
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: linear-gradient(90deg, rgba(240, 185, 11, 0.2), rgba(14, 203, 129, 0.16));
-      border: 1px solid var(--gold);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 13px;
+      min-height: calc(var(--topbar-h) + env(safe-area-inset-top));
+      padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+      background: rgba(11, 14, 17, 0.96);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
     }
-    .update-banner.show { display: flex; }
-
-    /* Header */
-    .app-header {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
+    .top-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      min-width: 0;
     }
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+    .top-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       background: var(--gold-dim);
-      border: 1px solid rgba(240, 185, 11, 0.4);
+      border: 1px solid rgba(240, 185, 11, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--gold);
+      flex-shrink: 0;
     }
-    .brand h1 {
-      font-size: 17px;
-      font-weight: 700;
+    .top-title-wrap { min-width: 0; }
+    .top-title {
+      font-size: 15.5px;
+      font-weight: 800;
       letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
     }
-    .version-pill {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 99px;
-      background: var(--gold-dim);
-      color: var(--gold);
-      border: 1px solid rgba(240, 185, 11, 0.35);
-    }
-    .brand p {
-      font-size: 12px;
+    .top-sub {
+      font-size: 11px;
       color: var(--text-dim);
-      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .header-actions {
+    .top-actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
-
-    /* Buttons */
-    .btn {
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 12.5px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--bg-card-2);
       color: var(--text-main);
-      transition: transform 0.12s, background 0.15s, border-color 0.15s;
-      white-space: nowrap;
+      transition: transform 0.1s, background 0.15s;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn:hover { border-color: #474D57; background: #262C34; }
-    .btn-gold {
-      background: var(--gold);
-      color: #0B0E11;
-      border-color: var(--gold);
-      font-weight: 700;
-    }
-    .btn-gold:hover { background: #FCD535; border-color: #FCD535; }
-    .btn-gold-outline {
-      background: var(--gold-dim);
-      color: var(--gold);
-      border-color: rgba(240, 185, 11, 0.45);
-    }
-    .btn-green {
-      background: var(--green-dim);
-      color: var(--green);
-      border-color: rgba(14, 203, 129, 0.45);
-    }
-    .btn-red {
-      background: var(--red-dim);
-      color: var(--red);
-      border-color: rgba(246, 70, 93, 0.45);
-    }
-    .btn-lg {
-      padding: 12px 16px;
-      font-size: 14px;
-      width: 100%;
-    }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-install { display: none; }
-    .btn-install.show { display: inline-flex; }
+    .icon-btn:active { transform: scale(0.92); background: var(--bg-card-2); }
 
-    /* Mode Switcher */
-    .mode-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 6px;
-      margin-bottom: 12px;
+    /* Update Banner (inside shell under topbar) */
+    .update-banner {
+      display: none;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(240, 185, 11, 0.22), rgba(14, 203, 129, 0.18));
+      border-bottom: 1px solid var(--gold);
+      padding: 8px 14px;
+      font-size: 12.5px;
+      z-index: 25;
     }
-    .mode-tab {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 700;
+    .update-banner.show { display: flex; }
+
+    /* Internal Scrollable Viewport */
+    .app-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding: 12px 12px 24px;
+      position: relative;
+    }
+    .app-viewport::-webkit-scrollbar { width: 4px; }
+    .app-viewport::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* Views */
+    .app-view { display: none; }
+    .app-view.active {
+      display: block;
+      animation: viewIn 0.18s ease-out;
+    }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Fixed Bottom Navigation Bar */
+    .bottom-nav {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      min-height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(16, 20, 26, 0.98);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+    }
+    .nav-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
       color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.15s, transform 0.1s;
+    }
+    .nav-item:active { transform: scale(0.93); }
+    .nav-item .nav-icon-wrap {
+      width: 44px;
+      height: 28px;
+      border-radius: 99px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: all 0.15s;
+      transition: background 0.18s;
+      position: relative;
     }
-    .mode-tab.active {
-      background: var(--gold);
-      color: #0B0E11;
+    .nav-item.active {
+      color: var(--gold);
+      font-weight: 700;
     }
+    .nav-item.active .nav-icon-wrap {
+      background: var(--gold-dim);
+    }
+    .nav-dot {
+      display: none;
+      position: absolute;
+      top: 3px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+    .nav-dot.show { display: block; }
 
-    /* Card */
+    /* ==================== SHARED COMPONENTS ==================== */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 13px;
       margin-bottom: 12px;
     }
     .card-header {
@@ -224,22 +269,23 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .card-title {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 6px;
     }
+
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 99px;
       background: var(--bg-card-2);
       border: 1px solid var(--border);
@@ -249,102 +295,37 @@
     .badge-red { background: var(--red-dim); color: var(--red); border-color: rgba(246,70,93,0.35); }
     .badge-gold { background: var(--gold-dim); color: var(--gold); border-color: rgba(240,185,11,0.35); }
 
-    /* Breadth bar */
-    .breadth-wrap { margin-bottom: 12px; }
-    .breadth-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      margin-bottom: 5px;
-      color: var(--text-dim);
-    }
-    .breadth-bar {
-      height: 7px;
-      background: var(--red);
-      border-radius: 99px;
-      overflow: hidden;
-      display: flex;
-    }
-    .breadth-fill-green {
-      height: 100%;
-      background: var(--green);
-      transition: width 0.35s ease;
-    }
-
-    /* Top Movers Grid */
-    .movers-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    @media (min-width: 720px) {
-      .movers-grid { grid-template-columns: 1fr 1fr; }
-    }
-    .mover-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
       border-radius: var(--radius-sm);
-      padding: 10px;
-    }
-    .mover-box-title {
       font-size: 12.5px;
       font-weight: 700;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      white-space: nowrap;
     }
-    .coin-row {
-      display: grid;
-      grid-template-columns: auto 1fr auto auto;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 6px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background 0.12s;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-    }
-    .coin-row:last-child { border-bottom: none; }
-    .coin-row:hover { background: var(--bg-card-2); }
-    .coin-row.selected { background: rgba(240, 185, 11, 0.12); border-color: rgba(240, 185, 11, 0.3); }
-    .star-btn {
-      font-size: 15px;
-      color: #474D57;
-      padding: 2px 4px;
-      line-height: 1;
-    }
-    .star-btn.fav { color: var(--gold); }
-    .coin-sym { font-weight: 700; font-size: 13px; }
-    .coin-meta { font-size: 11px; color: var(--text-dim); font-family: var(--font-mono); }
-    .coin-price { text-align: right; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; }
-    .coin-pct {
-      min-width: 64px;
-      text-align: right;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 6px;
-      border-radius: 5px;
-    }
-    .pct-up { background: var(--green-dim); color: var(--green); }
-    .pct-dn { background: var(--red-dim); color: var(--red); }
+    .btn:active { transform: scale(0.96); }
+    .btn-gold { background: var(--gold); color: #0B0E11; border-color: var(--gold); }
+    .btn-gold-outline { background: var(--gold-dim); color: var(--gold); border-color: rgba(240, 185, 11, 0.45); }
+    .btn-green { background: var(--green-dim); color: var(--green); border-color: rgba(14, 203, 129, 0.45); }
+    .btn-red { background: var(--red-dim); color: var(--red); border-color: rgba(246, 70, 93, 0.45); }
+    .btn-lg { padding: 12px 14px; font-size: 13.5px; width: 100%; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-install { display: none; }
+    .btn-install.show { display: inline-flex; }
 
-    /* Search & Explorer */
-    .search-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
     .input-box {
-      flex: 1;
-      min-width: 180px;
+      width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 9px 11px;
+      padding: 10px 12px;
       font-size: 13.5px;
       color: var(--text-main);
       outline: none;
@@ -359,17 +340,134 @@
       color: var(--text-main);
       outline: none;
     }
+
+    /* Segmented control */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-dim);
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--gold);
+      color: #0B0E11;
+    }
+
+    /* ==================== MARKET VIEW ==================== */
+    .breadth-wrap { margin-bottom: 10px; }
+    .breadth-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 5px;
+      color: var(--text-dim);
+    }
+    .breadth-bar {
+      height: 6px;
+      background: var(--red);
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+    }
+    .breadth-fill-green {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.35s ease;
+    }
+
+    .movers-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 680px) {
+      .movers-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .mover-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px;
+    }
+    .mover-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .coin-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .coin-row:last-child { border-bottom: none; }
+    .coin-row:active { background: var(--bg-card-2); }
+    .coin-row.selected { background: rgba(240, 185, 11, 0.12); }
+    .star-btn {
+      font-size: 16px;
+      color: #474D57;
+      padding: 2px 5px;
+      line-height: 1;
+    }
+    .star-btn.fav { color: var(--gold); }
+    .coin-sym { font-weight: 700; font-size: 13.5px; }
+    .coin-meta { font-size: 11px; color: var(--text-dim); font-family: var(--font-mono); }
+    .coin-price { text-align: right; font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+    .coin-pct {
+      min-width: 66px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+    .pct-up { background: var(--green-dim); color: var(--green); }
+    .pct-dn { background: var(--red-dim); color: var(--red); }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .search-row .input-box { flex: 1; }
     .chips-row {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
     }
+    .chips-row::-webkit-scrollbar { display: none; }
     .chip {
-      padding: 5px 10px;
+      flex-shrink: 0;
+      padding: 6px 11px;
       border-radius: 99px;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-dim);
@@ -380,81 +478,66 @@
       border-color: rgba(240, 185, 11, 0.55);
     }
     .explorer-list {
-      max-height: 290px;
-      overflow-y: auto;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 4px;
     }
-    .switch-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      color: var(--text-dim);
-      cursor: pointer;
-      user-select: none;
-    }
-    .switch-label input { accent-color: var(--gold); width: 15px; height: 15px; }
 
-    /* Live Ticker & Auto-Refresh Bar */
+    /* ==================== CHART VIEW ==================== */
     .ticker-hero {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-bottom: 12px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 10px;
     }
     .ticker-price {
       font-family: var(--font-mono);
-      font-size: 24px;
+      font-size: 26px;
       font-weight: 800;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.6px;
       transition: color 0.25s;
     }
     .flash-up { color: var(--green) !important; }
     .flash-dn { color: var(--red) !important; }
     .ticker-stats {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      font-size: 11.5px;
+      width: 100%;
+      padding-top: 4px;
     }
-    @media (min-width: 640px) {
-      .ticker-stats { grid-template-columns: repeat(4, auto); gap: 16px; }
-    }
-    .stat-item span { display: block; color: var(--text-dim); font-size: 10.5px; }
-    .stat-item strong { font-family: var(--font-mono); font-size: 12.5px; }
+    .stat-item span { display: block; color: var(--text-dim); font-size: 10px; }
+    .stat-item strong { font-family: var(--font-mono); font-size: 11.5px; }
 
     .live-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      margin-bottom: 12px;
-      font-size: 12px;
+      padding: 7px 9px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
     }
     .live-group {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .live-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--green);
-      display: inline-block;
       box-shadow: 0 0 8px var(--green);
       animation: pulse 1.6s infinite;
     }
@@ -466,7 +549,6 @@
     .spin { animation: spin 0.7s linear infinite; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    /* Chart Toolbar & Canvas */
     .chart-controls {
       display: flex;
       flex-wrap: wrap;
@@ -477,8 +559,8 @@
     }
     .tf-tabs { display: flex; gap: 4px; }
     .tf-btn {
-      padding: 5px 10px;
-      border-radius: 6px;
+      padding: 6px 11px;
+      border-radius: 7px;
       font-size: 12px;
       font-weight: 700;
       color: var(--text-dim);
@@ -486,22 +568,22 @@
       border: 1px solid var(--border);
     }
     .tf-btn.active { background: var(--gold); color: #0B0E11; border-color: var(--gold); }
-    .ema-toggles { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ema-toggles { display: flex; flex-wrap: wrap; gap: 4px; }
     .ema-btn {
-      font-size: 11px;
+      font-size: 10.5px;
       font-family: var(--font-mono);
       font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 5px;
+      padding: 4px 7px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--bg-input);
-      opacity: 0.45;
+      opacity: 0.4;
     }
     .ema-btn.on { opacity: 1; }
     .chart-wrap {
       position: relative;
       width: 100%;
-      height: 310px;
+      height: 340px;
       background: #0D1117;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -513,7 +595,7 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(11, 14, 17, 0.9);
+      background: rgba(11, 14, 17, 0.92);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 5px 8px;
@@ -524,14 +606,20 @@
       line-height: 1.4;
       display: none;
     }
+    .chart-cta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
 
-    /* Upload Grid */
+    /* ==================== ANALYSIS VIEW ==================== */
     .upload-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 9px;
     }
-    @media (min-width: 720px) {
+    @media (min-width: 680px) {
       .upload-grid { grid-template-columns: repeat(4, 1fr); }
     }
     .upload-slot {
@@ -539,68 +627,56 @@
       background: var(--bg-input);
       border: 1.5px dashed var(--border);
       border-radius: var(--radius-sm);
-      min-height: 120px;
+      min-height: 112px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      padding: 8px;
       text-align: center;
       cursor: pointer;
       overflow: hidden;
     }
-    .upload-slot:hover { border-color: var(--gold); }
-    .upload-slot img {
-      width: 100%;
-      height: 110px;
-      object-fit: cover;
-      border-radius: 6px;
-    }
+    .upload-slot img { width: 100%; height: 104px; object-fit: cover; border-radius: 6px; }
     .upload-slot input { display: none; }
     .slot-badge {
       position: absolute;
-      top: 6px;
-      left: 6px;
+      top: 6px; left: 6px;
       background: rgba(11, 14, 17, 0.88);
       color: var(--gold);
       font-weight: 800;
-      font-size: 11px;
+      font-size: 10.5px;
       padding: 2px 7px;
       border-radius: 5px;
       border: 1px solid rgba(240,185,11,0.4);
     }
     .slot-clear {
       position: absolute;
-      top: 6px;
-      right: 6px;
-      background: rgba(246, 70, 93, 0.9);
+      top: 6px; right: 6px;
+      background: rgba(246, 70, 93, 0.92);
       color: #fff;
-      width: 22px;
-      height: 22px;
+      width: 22px; height: 22px;
       border-radius: 50%;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 12px; font-weight: 700;
       display: none;
-      align-items: center;
-      justify-content: center;
+      align-items: center; justify-content: center;
     }
     .upload-slot.has-img .slot-clear { display: flex; }
 
-    /* Risk Form */
     .risk-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 9px;
+      margin-bottom: 9px;
     }
-    @media (min-width: 680px) {
+    @media (min-width: 640px) {
       .risk-grid { grid-template-columns: 1fr 1fr 1.2fr; }
     }
     .field label {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-dim);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
     .field input, .field select { width: 100%; }
     .action-grid {
@@ -609,19 +685,18 @@
       gap: 8px;
       margin-top: 10px;
     }
-    @media (min-width: 640px) {
+    @media (min-width: 580px) {
       .action-grid { grid-template-columns: 1fr 1fr; }
     }
 
-    /* Error Banner */
     .error-banner {
       display: none;
       background: rgba(246, 70, 93, 0.12);
       border: 1px solid rgba(246, 70, 93, 0.55);
       border-radius: var(--radius-sm);
-      padding: 12px;
-      margin-top: 12px;
-      font-size: 12.5px;
+      padding: 11px;
+      margin-top: 10px;
+      font-size: 12px;
     }
     .error-banner.show { display: block; }
     .error-title {
@@ -637,26 +712,24 @@
       word-break: break-word;
       white-space: pre-wrap;
       font-family: var(--font-mono);
-      font-size: 11.5px;
-      margin-bottom: 10px;
+      font-size: 11px;
+      margin-bottom: 9px;
     }
     .error-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    /* Results */
     #resultsSection { display: none; }
     #resultsSection.show { display: block; }
-    .summary-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 8px 0 12px;
+    .empty-state {
+      text-align: center;
+      padding: 26px 16px;
+      color: var(--text-dim);
     }
     .tf-analysis-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 9px;
     }
-    @media (min-width: 720px) {
+    @media (min-width: 680px) {
       .tf-analysis-grid { grid-template-columns: repeat(3, 1fr); }
     }
     .sub-card {
@@ -666,7 +739,7 @@
       padding: 11px;
     }
     .sub-card h4 {
-      font-size: 13px;
+      font-size: 12.5px;
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
@@ -679,20 +752,19 @@
     }
     .sub-card ul { padding-left: 16px; }
 
-    /* Scenarios */
     .scenarios-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 11px;
     }
-    @media (min-width: 760px) {
+    @media (min-width: 720px) {
       .scenarios-grid { grid-template-columns: 1fr 1fr; }
     }
     .scenario-card {
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 13px;
+      padding: 12px;
     }
     .scenario-card.short { border-top: 3px solid var(--red); }
     .scenario-card.long { border-top: 3px solid var(--green); }
@@ -701,14 +773,14 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
     .live-status-pill {
       font-size: 11px;
       font-weight: 700;
       padding: 4px 8px;
       border-radius: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
       display: inline-block;
       background: var(--bg-card-2);
       border: 1px solid var(--border);
@@ -718,7 +790,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 12.5px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .levels-table td {
       padding: 6px 4px;
@@ -739,77 +811,93 @@
       gap: 8px;
       font-size: 11.5px;
     }
-    .risk-box span { display: block; color: var(--text-dim); font-size: 10.5px; }
+    .risk-box span { display: block; color: var(--text-dim); font-size: 10px; }
     .risk-box strong { font-family: var(--font-mono); font-size: 12.5px; }
 
-    /* Modals */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      width: 100%;
-      max-width: 480px;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 16px;
-    }
-    .modal-head {
+    /* ==================== SETTINGS VIEW ==================== */
+    .setting-row {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-soft);
     }
-    .key-wrap {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
+    .setting-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .setting-row:first-child { padding-top: 2px; }
+    .setting-info strong { display: block; font-size: 13px; }
+    .setting-info span { display: block; font-size: 11.5px; color: var(--text-dim); margin-top: 1px; }
+
+    /* Native iOS/Android Toggle Switch */
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
     }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #2B3139;
+      border-radius: 99px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #EAECEF;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--gold); }
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+      background: #0B0E11;
+    }
+
+    .key-wrap { display: flex; gap: 6px; }
     .key-wrap input { flex: 1; }
     .history-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 9px;
+      padding: 10px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       margin-bottom: 8px;
     }
 
-    /* Toast */
+    /* Toast (above bottom nav) */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
       left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      background: var(--bg-card-2);
+      transform: translateX(-50%) translateY(30px);
+      opacity: 0;
+      pointer-events: none;
+      background: #1F2530;
       border: 1px solid var(--gold);
       color: var(--text-main);
-      padding: 9px 14px;
+      padding: 9px 15px;
       border-radius: 99px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       z-index: 1200;
-      transition: transform 0.25s ease;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-      max-width: 92vw;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      max-width: 90vw;
       text-align: center;
     }
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
     .hidden { display: none !important; }
     .text-green { color: var(--green); }
@@ -820,393 +908,424 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- PWA Auto-Update Banner -->
-    <div id="updateBanner" class="update-banner">
-      <span><strong>Nueva versión disponible.</strong> Toca actualizar para cargar los últimos cambios.</span>
-      <button id="btnApplyUpdate" class="btn btn-gold">Actualizar ahora</button>
-    </div>
-
-    <!-- Header -->
-    <header class="app-header">
-      <div class="brand">
-        <div class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <div class="app-shell">
+    <!-- FIXED TOP APP BAR -->
+    <header class="top-bar">
+      <div class="top-brand">
+        <div class="top-logo">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 6-7"/>
           </svg>
         </div>
-        <div>
-          <h1>SMC Top-Down Analyzer <span class="version-pill">v1.0 PWA</span></h1>
-          <p>Smart Money Concepts · Binance Futures en Vivo + Gemini IA</p>
+        <div class="top-title-wrap">
+          <div class="top-title">
+            <span id="topBarTitle">Mercado Futures</span>
+            <span id="topSourceBadge" class="badge badge-gold">USDT-M</span>
+          </div>
+          <div id="topBarSub" class="top-sub">SMC Top-Down Analyzer · v1.1</div>
         </div>
       </div>
-      <div class="header-actions">
-        <button id="btnInstallApp" class="btn btn-gold btn-install">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Instalar App
-        </button>
-        <button id="btnOpenApi" class="btn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          Config. API
-        </button>
-        <button id="btnOpenHistory" class="btn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Historial <span id="historyCount" class="badge">0</span>
-        </button>
-        <button id="btnLoadDemo" class="btn btn-gold-outline">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          Demo THETA
+      <div class="top-actions">
+        <button id="btnInstallApp" class="btn btn-gold btn-install" style="padding:6px 10px;font-size:11.5px">Instalar</button>
+        <button id="btnTopRefresh" class="icon-btn" title="Actualizar datos">
+          <svg id="iconTopRefresh" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- Mode Tabs -->
-    <div class="mode-tabs">
-      <button id="tabLive" class="mode-tab active">📡 Binance en Vivo</button>
-      <button id="tabUpload" class="mode-tab">📸 Subir Capturas</button>
+    <!-- PWA AUTO-UPDATE BANNER -->
+    <div id="updateBanner" class="update-banner">
+      <span><strong>Actualización lista.</strong> Toca para cargar la nueva versión.</span>
+      <button id="btnApplyUpdate" class="btn btn-gold" style="padding:6px 10px;font-size:11.5px">Actualizar</button>
     </div>
 
-    <!-- LIVE BINANCE SECTION -->
-    <section id="liveSection">
-      <!-- Market Ecosystem & Top Movers -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">
-            Ecosistema Binance Futures (USDT-M)
-            <span id="marketSourceBadge" class="badge badge-gold">Cargando...</span>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <label class="switch-label">
-              <input type="checkbox" id="chkAutoAnalyze" />
-              Auto-analizar SMC
-            </label>
-            <button id="btnRefreshMarket" class="btn" title="Actualizar mercado">
-              <svg id="iconRefreshMarket" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              Mercado
-            </button>
-          </div>
-        </div>
+    <!-- INTERNAL SCROLLABLE VIEWPORT -->
+    <main id="appViewport" class="app-viewport">
 
-        <!-- Market Breadth -->
-        <div class="breadth-wrap">
-          <div class="breadth-labels">
-            <span id="breadthUpText" class="text-green">Alcistas: --</span>
-            <span id="breadthTotalText">Pares USDT: --</span>
-            <span id="breadthDnText" class="text-red">Bajistas: --</span>
-          </div>
-          <div class="breadth-bar">
-            <div id="breadthFill" class="breadth-fill-green" style="width:50%"></div>
-          </div>
-        </div>
-
-        <!-- Top 5 Gainers / Losers -->
-        <div class="movers-grid">
-          <div class="mover-box">
-            <div class="mover-box-title">
-              <span class="text-green">🔥 Top 5 Ganadoras (24h)</span>
-              <span class="text-dim" style="font-size:11px">Vol &gt; $1M</span>
+      <!-- ==================== VIEW 1: MERCADO ==================== -->
+      <section id="view-market" class="app-view active">
+        <div class="card">
+          <div class="breadth-wrap">
+            <div class="breadth-labels">
+              <span id="breadthUpText" class="text-green">Alcistas: --</span>
+              <span id="breadthTotalText">Pares USDT: --</span>
+              <span id="breadthDnText" class="text-red">Bajistas: --</span>
             </div>
-            <div id="topGainersList"><div class="text-dim" style="padding:10px;font-size:12px">Cargando ganadoras...</div></div>
-          </div>
-          <div class="mover-box">
-            <div class="mover-box-title">
-              <span class="text-red">🩸 Top 5 Perdedoras (24h)</span>
-              <span class="text-dim" style="font-size:11px">Vol &gt; $1M</span>
+            <div class="breadth-bar">
+              <div id="breadthFill" class="breadth-fill-green" style="width:50%"></div>
             </div>
-            <div id="topLosersList"><div class="text-dim" style="padding:10px;font-size:12px">Cargando perdedoras...</div></div>
           </div>
-        </div>
 
-        <!-- Search & Full Explorer -->
-        <div class="search-row">
-          <input id="coinSearch" class="input-box" type="text" placeholder="Buscar moneda... (ej. BTC, THETA, RENDER, PEPE, SOL)" autocomplete="off" />
-          <select id="coinSort" class="select-box">
-            <option value="volume">Orden: Mayor Volumen</option>
-            <option value="pctDesc">Orden: % Ganancia</option>
-            <option value="pctAsc">Orden: % Pérdida</option>
-            <option value="volatility">Orden: Volatilidad 24h</option>
-            <option value="alpha">Orden: A–Z</option>
-          </select>
-        </div>
-
-        <div class="chips-row" id="filterChips">
-          <button class="chip active" data-filter="all">Todas</button>
-          <button class="chip" data-filter="gainers">🔥 Ganadoras</button>
-          <button class="chip" data-filter="losers">🩸 Perdedoras</button>
-          <button class="chip" data-filter="volume">💎 Mayor Vol.</button>
-          <button class="chip" data-filter="volatility">⚡ Volatilidad</button>
-          <button class="chip" data-filter="favorites">★ Favoritas</button>
-        </div>
-
-        <div id="explorerList" class="explorer-list">
-          <div class="text-dim" style="padding:12px;text-align:center;font-size:12px">Cargando ecosistema de Binance...</div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-          <span id="explorerCount" class="text-dim" style="font-size:11.5px">Mostrando 0 pares</span>
-          <button id="btnShowMoreCoins" class="btn hidden" style="padding:5px 10px;font-size:11.5px">Mostrar 30 más</button>
-        </div>
-      </div>
-
-      <!-- Active Chart & Live Controls -->
-      <div class="card">
-        <div class="ticker-hero">
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-              <button id="btnFavActive" class="star-btn" title="Favorita">★</button>
-              <strong id="activeSymbolTitle" style="font-size:18px">THETAUSDT</strong>
-              <span id="activeTypeBadge" class="badge badge-gold">PERP</span>
-              <span id="activePctBadge" class="badge">--%</span>
+          <div class="movers-grid">
+            <div class="mover-box">
+              <div class="mover-box-title">
+                <span class="text-green">🔥 Top 5 Ganadoras (24h)</span>
+                <span class="text-dim" style="font-size:10.5px">Vol &gt; $1M</span>
+              </div>
+              <div id="topGainersList"><div class="text-dim" style="padding:10px;font-size:12px">Cargando ganadoras...</div></div>
             </div>
-            <div id="activePrice" class="ticker-price">--</div>
+            <div class="mover-box">
+              <div class="mover-box-title">
+                <span class="text-red">🩸 Top 5 Perdedoras (24h)</span>
+                <span class="text-dim" style="font-size:10.5px">Vol &gt; $1M</span>
+              </div>
+              <div id="topLosersList"><div class="text-dim" style="padding:10px;font-size:12px">Cargando perdedoras...</div></div>
+            </div>
           </div>
-          <div class="ticker-stats">
-            <div class="stat-item"><span>Máx. 24h</span><strong id="statHigh">--</strong></div>
-            <div class="stat-item"><span>Mín. 24h</span><strong id="statLow">--</strong></div>
-            <div class="stat-item"><span>Vol 24h (USDT)</span><strong id="statVol">--</strong></div>
-            <div class="stat-item"><span>Funding Rate</span><strong id="statFunding">--</strong></div>
-          </div>
-        </div>
 
-        <!-- Live Auto-Refresh Bar -->
-        <div class="live-bar">
-          <div class="live-group">
-            <span id="liveDot" class="live-dot"></span>
-            <strong id="liveStatusText" class="text-green">EN VIVO</strong>
-            <button id="btnToggleAuto" class="btn btn-green" style="padding:4px 9px;font-size:11.5px">Auto: ON</button>
-            <select id="refreshInterval" class="select-box" style="padding:4px 8px;font-size:11.5px">
-              <option value="3000">3s</option>
-              <option value="5000" selected>5s</option>
-              <option value="10000">10s</option>
-              <option value="30000">30s</option>
-              <option value="0">Manual</option>
+          <div class="search-row">
+            <input id="coinSearch" class="input-box" type="text" placeholder="Buscar par... (BTC, THETA, RENDER, PEPE)" autocomplete="off" />
+            <select id="coinSort" class="select-box" style="max-width:130px">
+              <option value="volume">Volumen</option>
+              <option value="pctDesc">% Subida</option>
+              <option value="pctAsc">% Bajada</option>
+              <option value="volatility">Volatilidad</option>
+              <option value="alpha">A–Z</option>
             </select>
-            <button id="btnManualRefresh" class="btn" style="padding:4px 8px;font-size:11.5px" title="Actualizar ahora">
-              <svg id="iconManualRefresh" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-            </button>
           </div>
-          <div class="live-group text-dim mono" style="font-size:11px">
-            <span id="lastUpdateText">Act: --:--:--</span>
-            <span>·</span>
-            <span id="nextTickText">Tick: --s</span>
-            <span>·</span>
-            <span id="candleCloseText" class="text-gold">Vela: --:--</span>
-          </div>
-        </div>
 
-        <!-- Chart Controls -->
-        <div class="chart-controls">
-          <div class="tf-tabs" id="chartTfTabs">
-            <button class="tf-btn" data-tf="1d">1D</button>
-            <button class="tf-btn" data-tf="4h">4H</button>
-            <button class="tf-btn" data-tf="1h">1H</button>
-            <button class="tf-btn active" data-tf="15m">15m</button>
+          <div class="chips-row" id="filterChips">
+            <button class="chip active" data-filter="all">Todas</button>
+            <button class="chip" data-filter="favorites">★ Favoritas</button>
+            <button class="chip" data-filter="gainers">🔥 Ganadoras</button>
+            <button class="chip" data-filter="losers">🩸 Perdedoras</button>
+            <button class="chip" data-filter="volume">💎 Mayor Vol.</button>
+            <button class="chip" data-filter="volatility">⚡ Volatilidad</button>
           </div>
-          <div class="ema-toggles" id="emaToggles">
-            <button class="ema-btn on" data-ema="7" style="color:#38BDF8">E7</button>
-            <button class="ema-btn on" data-ema="20" style="color:#2DD4BF">E20</button>
-            <button class="ema-btn on" data-ema="55" style="color:#F0B90B">E55</button>
-            <button class="ema-btn on" data-ema="100" style="color:#A78BFA">E100</button>
-            <button class="ema-btn on" data-ema="200" style="color:#EC4899">E200</button>
+
+          <div id="explorerList" class="explorer-list">
+            <div class="text-dim" style="padding:14px;text-align:center;font-size:12px">Conectando con Binance Futures...</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;">
+            <span id="explorerCount" class="text-dim" style="font-size:11.5px">Mostrando 0 pares</span>
+            <button id="btnShowMoreCoins" class="btn hidden" style="padding:6px 11px;font-size:11.5px">Mostrar 30 más</button>
           </div>
         </div>
+      </section>
 
-        <div class="chart-wrap">
-          <canvas id="candleCanvas"></canvas>
-          <div id="chartTooltip" class="chart-tooltip"></div>
-        </div>
-        <div id="tfMetricsBar" class="mono text-dim" style="font-size:11px;margin-top:7px;display:flex;flex-wrap:wrap;gap:10px;"></div>
-      </div>
-    </section>
-
-    <!-- UPLOAD SCREENSHOTS SECTION -->
-    <section id="uploadSection" class="hidden">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Capturas Multi-Temporalidad</div>
-          <span class="badge">Compresión automática móvil</span>
-        </div>
-        <div class="upload-grid">
-          <label class="upload-slot" data-slot="1D">
-            <span class="slot-badge">1D</span>
-            <button type="button" class="slot-clear" data-clear="1D">×</button>
-            <input type="file" accept="image/*" data-input="1D" />
-            <div class="slot-placeholder"><div style="font-size:20px">📊</div><div style="font-size:12px;margin-top:4px">Subir 1D</div></div>
-          </label>
-          <label class="upload-slot" data-slot="4H">
-            <span class="slot-badge">4H</span>
-            <button type="button" class="slot-clear" data-clear="4H">×</button>
-            <input type="file" accept="image/*" data-input="4H" />
-            <div class="slot-placeholder"><div style="font-size:20px">📊</div><div style="font-size:12px;margin-top:4px">Subir 4H</div></div>
-          </label>
-          <label class="upload-slot" data-slot="1H">
-            <span class="slot-badge">1H</span>
-            <button type="button" class="slot-clear" data-clear="1H">×</button>
-            <input type="file" accept="image/*" data-input="1H" />
-            <div class="slot-placeholder"><div style="font-size:20px">📊</div><div style="font-size:12px;margin-top:4px">Subir 1H</div></div>
-          </label>
-          <label class="upload-slot" data-slot="15m">
-            <span class="slot-badge">15m</span>
-            <button type="button" class="slot-clear" data-clear="15m">×</button>
-            <input type="file" accept="image/*" data-input="15m" />
-            <div class="slot-placeholder"><div style="font-size:20px">🎯</div><div style="font-size:12px;margin-top:4px">Subir 15m</div></div>
-          </label>
-        </div>
-      </div>
-    </section>
-
-    <!-- RISK & EXECUTION PANEL -->
-    <section class="card">
-      <div class="card-header">
-        <div class="card-title">Gestión de Riesgo &amp; Ejecución</div>
-        <span class="text-dim" style="font-size:12px">Cálculo en tiempo real</span>
-      </div>
-      <div class="risk-grid">
-        <div class="field">
-          <label for="inputCapital">Capital de Cuenta (USDT)</label>
-          <input id="inputCapital" class="input-box mono" type="number" step="any" min="1" value="100" />
-        </div>
-        <div class="field">
-          <label for="inputRiskPct">Riesgo por Operación (%)</label>
-          <input id="inputRiskPct" class="input-box mono" type="number" step="0.1" min="0.1" max="50" value="1.5" />
-        </div>
-        <div class="field">
-          <label for="selectEntryStyle">Estilo de Entrada</label>
-          <select id="selectEntryStyle" class="select-box">
-            <option value="Confirmación 1m/5m (CHoCH)">Confirmación 1m/5m (CHoCH)</option>
-            <option value="Orden Límite en Order Block">Orden Límite en Order Block</option>
-          </select>
-        </div>
-      </div>
-      <div style="font-size:12.5px;color:var(--text-dim);">
-        Riesgo monetario actual por trade: <strong id="riskUsdDisplay" class="text-gold mono">1.50 USDT</strong>
-      </div>
-
-      <div class="action-grid">
-        <button id="btnAnalyzeLocal" class="btn btn-green btn-lg">
-          ⚡ Análisis SMC Rápido (Motor Local sin API)
-        </button>
-        <button id="btnAnalyzeGemini" class="btn btn-gold btn-lg">
-          ✨ Ejecutar Análisis SMC con IA Gemini
-        </button>
-      </div>
-
-      <!-- Error Banner -->
-      <div id="errorBanner" class="error-banner">
-        <div class="error-title">
-          <span>No se pudo completar el análisis</span>
-          <button id="btnCloseError" style="color:var(--red);font-size:16px;font-weight:700">×</button>
-        </div>
-        <div id="errorText" class="error-msg"></div>
-        <div class="error-actions">
-          <button id="btnErrApi" class="btn">Abrir Config. API</button>
-          <button id="btnErrDetect" class="btn btn-gold-outline">Detectar Modelos</button>
-          <button id="btnErrLocal" class="btn btn-green">Usar Motor Local</button>
-          <button id="btnErrDemo" class="btn">Demo THETA</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- RESULTS DASHBOARD -->
-    <section id="resultsSection">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">
-              <span id="resSymbol" style="font-size:18px">THETAUSDT</span>
-              <span id="resBiasBadge" class="badge badge-red">SESGO BAJISTA</span>
-              <span id="resSourceBadge" class="badge">Motor Local</span>
+      <!-- ==================== VIEW 2: GRÁFICO ==================== -->
+      <section id="view-chart" class="app-view">
+        <div class="card">
+          <div class="ticker-hero">
+            <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+                  <button id="btnFavActive" class="star-btn" title="Favorita">★</button>
+                  <strong id="activeSymbolTitle" style="font-size:18px">THETAUSDT</strong>
+                  <span id="activeTypeBadge" class="badge badge-gold">PERP</span>
+                  <span id="activePctBadge" class="badge">--%</span>
+                </div>
+                <div id="activePrice" class="ticker-price">--</div>
+              </div>
+              <button id="btnChangePair" class="btn" style="padding:7px 10px;font-size:11.5px">Cambiar par</button>
             </div>
-            <div id="resSubtitle" class="text-dim" style="font-size:12px;margin-top:3px"></div>
+            <div class="ticker-stats">
+              <div class="stat-item"><span>Máx. 24h</span><strong id="statHigh">--</strong></div>
+              <div class="stat-item"><span>Mín. 24h</span><strong id="statLow">--</strong></div>
+              <div class="stat-item"><span>Vol 24h</span><strong id="statVol">--</strong></div>
+              <div class="stat-item"><span>Funding</span><strong id="statFunding">--</strong></div>
+            </div>
           </div>
-          <button id="btnCopyPlan" class="btn btn-gold-outline">📋 Copiar Plan</button>
-        </div>
-        <p id="resSummary" style="font-size:13.5px;color:#E2E8F0;margin-bottom:10px;"></p>
-        <div id="resBadges" class="summary-strip"></div>
 
-        <!-- 1. Top-Down -->
-        <h3 style="font-size:14px;margin:14px 0 8px;color:var(--gold)">1. Análisis Top-Down (Temporalidades Altas)</h3>
-        <div id="resTopDown" class="tf-analysis-grid"></div>
-
-        <!-- 2. Institutional Footprints & Liquidity -->
-        <h3 style="font-size:14px;margin:16px 0 8px;color:var(--gold)">2. Huellas Institucionales &amp; Liquidez (SMC)</h3>
-        <div class="movers-grid" style="margin-bottom:0">
-          <div class="sub-card">
-            <h4>Huellas Institucionales</h4>
-            <ul id="resFootprints"></ul>
+          <div class="live-bar">
+            <div class="live-group">
+              <span id="liveDot" class="live-dot"></span>
+              <strong id="liveStatusText" class="text-green">EN VIVO</strong>
+              <button id="btnToggleAuto" class="btn btn-green" style="padding:4px 8px;font-size:11px">Auto: ON</button>
+              <select id="refreshInterval" class="select-box" style="padding:4px 7px;font-size:11px">
+                <option value="3000">3s</option>
+                <option value="5000" selected>5s</option>
+                <option value="10000">10s</option>
+                <option value="30000">30s</option>
+                <option value="0">Manual</option>
+              </select>
+            </div>
+            <div class="live-group text-dim mono" style="font-size:10.5px">
+              <span id="nextTickText">Tick: --s</span>
+              <span>·</span>
+              <span id="candleCloseText" class="text-gold">Vela: --:--</span>
+            </div>
           </div>
-          <div class="sub-card">
-            <h4>Piscinas de Liquidez (BSL / SSL)</h4>
-            <ul id="resLiquidity"></ul>
+
+          <div class="chart-controls">
+            <div class="tf-tabs" id="chartTfTabs">
+              <button class="tf-btn" data-tf="1d">1D</button>
+              <button class="tf-btn" data-tf="4h">4H</button>
+              <button class="tf-btn" data-tf="1h">1H</button>
+              <button class="tf-btn active" data-tf="15m">15m</button>
+            </div>
+            <div class="ema-toggles" id="emaToggles">
+              <button class="ema-btn on" data-ema="7" style="color:#38BDF8">E7</button>
+              <button class="ema-btn on" data-ema="20" style="color:#2DD4BF">E20</button>
+              <button class="ema-btn on" data-ema="55" style="color:#F0B90B">E55</button>
+              <button class="ema-btn on" data-ema="100" style="color:#A78BFA">E100</button>
+              <button class="ema-btn on" data-ema="200" style="color:#EC4899">E200</button>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="candleCanvas"></canvas>
+            <div id="chartTooltip" class="chart-tooltip"></div>
+          </div>
+          <div id="tfMetricsBar" class="mono text-dim" style="font-size:10.5px;margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;"></div>
+
+          <div class="chart-cta-grid">
+            <button id="btnChartLocal" class="btn btn-green">⚡ SMC Local</button>
+            <button id="btnChartGemini" class="btn btn-gold">✨ SMC Gemini IA</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: ANÁLISIS SMC ==================== -->
+      <section id="view-analysis" class="app-view">
+        <div class="segmented">
+          <button id="segLive" class="seg-btn active">📡 Binance en Vivo</button>
+          <button id="segUpload" class="seg-btn">📸 Subir Capturas</button>
+        </div>
+
+        <!-- Upload Screenshots Card (shown only in Upload mode) -->
+        <div id="uploadCard" class="card hidden">
+          <div class="card-header">
+            <div class="card-title">Capturas Multi-Temporalidad</div>
+            <span class="badge">Compresión auto</span>
+          </div>
+          <div class="upload-grid">
+            <label class="upload-slot" data-slot="1D">
+              <span class="slot-badge">1D</span>
+              <button type="button" class="slot-clear" data-clear="1D">×</button>
+              <input type="file" accept="image/*" data-input="1D" />
+              <div class="slot-placeholder"><div style="font-size:20px">📊</div><div style="font-size:11.5px;margin-top:3px">Subir 1D</div></div>
+            </label>
+            <label class="upload-slot" data-slot="4H">
+              <span class="slot-badge">4H</span>
+              <button type="button" class="slot-clear" data-clear="4H">×</button>
+              <input type="file" accept="image/*" data-input="4H" />
+              <div class="slot-placeholder"><div style="font-size:20px">📊</div><div style="font-size:11.5px;margin-top:3px">Subir 4H</div></div>
+            </label>
+            <label class="upload-slot" data-slot="1H">
+              <span class="slot-badge">1H</span>
+              <button type="button" class="slot-clear" data-clear="1H">×</button>
+              <input type="file" accept="image/*" data-input="1H" />
+              <div class="slot-placeholder"><div style="font-size:20px">📊</div><div style="font-size:11.5px;margin-top:3px">Subir 1H</div></div>
+            </label>
+            <label class="upload-slot" data-slot="15m">
+              <span class="slot-badge">15m</span>
+              <button type="button" class="slot-clear" data-clear="15m">×</button>
+              <input type="file" accept="image/*" data-input="15m" />
+              <div class="slot-placeholder"><div style="font-size:20px">🎯</div><div style="font-size:11.5px;margin-top:3px">Subir 15m</div></div>
+            </label>
           </div>
         </div>
 
-        <!-- 3. 15m Reading & Rebound -->
-        <h3 style="font-size:14px;margin:16px 0 8px;color:var(--gold)">3. Lectura 15m &amp; Posible Rebote</h3>
-        <div class="sub-card">
-          <p id="resReading15m"></p>
-          <p id="resRebound" style="margin-top:6px;color:var(--gold)"></p>
+        <!-- Risk & Execution Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Ejecución &amp; Riesgo · <span id="riskPairLabel" class="text-gold">THETAUSDT</span></div>
+            <button id="btnLoadDemo" class="btn btn-gold-outline" style="padding:5px 9px;font-size:11px">⚡ Demo</button>
+          </div>
+          <div class="risk-grid">
+            <div class="field">
+              <label for="inputCapital">Capital (USDT)</label>
+              <input id="inputCapital" class="input-box mono" type="number" step="any" min="1" value="100" />
+            </div>
+            <div class="field">
+              <label for="inputRiskPct">Riesgo (%)</label>
+              <input id="inputRiskPct" class="input-box mono" type="number" step="0.1" min="0.1" max="50" value="1.5" />
+            </div>
+            <div class="field" style="grid-column: span 2 / span 2;">
+              <label for="selectEntryStyle">Estilo de Entrada</label>
+              <select id="selectEntryStyle" class="select-box">
+                <option value="Confirmación 1m/5m (CHoCH)">Confirmación 1m/5m (CHoCH)</option>
+                <option value="Orden Límite en Order Block">Orden Límite en Order Block</option>
+              </select>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--text-dim);">
+            Riesgo fijo por operación: <strong id="riskUsdDisplay" class="text-gold mono">1.50 USDT</strong>
+          </div>
+
+          <div class="action-grid">
+            <button id="btnAnalyzeLocal" class="btn btn-green btn-lg">⚡ Motor Local SMC (Sin API)</button>
+            <button id="btnAnalyzeGemini" class="btn btn-gold btn-lg">✨ Analizar con IA Gemini</button>
+          </div>
+
+          <div id="errorBanner" class="error-banner">
+            <div class="error-title">
+              <span>No se pudo completar el análisis</span>
+              <button id="btnCloseError" style="color:var(--red);font-size:17px;font-weight:700">×</button>
+            </div>
+            <div id="errorText" class="error-msg selectable"></div>
+            <div class="error-actions">
+              <button id="btnErrApi" class="btn" style="padding:6px 10px;font-size:11.5px">Ir a Config. API</button>
+              <button id="btnErrLocal" class="btn btn-green" style="padding:6px 10px;font-size:11.5px">Usar Motor Local</button>
+              <button id="btnErrDemo" class="btn" style="padding:6px 10px;font-size:11.5px">Demo THETA</button>
+            </div>
+          </div>
         </div>
 
-        <!-- 4. 15m Trade Plans -->
-        <h3 style="font-size:14px;margin:16px 0 8px;color:var(--gold)">4. Plan de Entradas en 15m (Riesgo Dinámico)</h3>
-        <div id="resScenarios" class="scenarios-grid"></div>
-
-        <!-- Invalidation Rules -->
-        <h3 style="font-size:14px;margin:16px 0 8px;color:var(--gold)">5. Reglas de Invalidación y Gestión</h3>
-        <div class="sub-card">
-          <ul id="resRules"></ul>
+        <!-- Empty State before first analysis -->
+        <div id="analysisEmpty" class="card empty-state">
+          <div style="font-size:28px;margin-bottom:6px">🧭</div>
+          <strong style="color:var(--text-main);display:block;margin-bottom:4px">Listo para analizar estructura SMC</strong>
+          <p style="font-size:12.5px">Elige una moneda en <strong>Mercado</strong> o toca <strong>Motor Local SMC</strong> / <strong>IA Gemini</strong> arriba para generar tu plan Top-Down con niveles de entrada, SL y TP.</p>
         </div>
-      </div>
-    </section>
-  </div>
 
-  <!-- MODAL: CONFIG API -->
-  <div id="modalApi" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <strong>Configuración de API Gemini</strong>
-        <button class="btn" data-close="modalApi" style="padding:4px 9px">×</button>
-      </div>
-      <p class="text-dim" style="font-size:12px;margin-bottom:12px">
-        Tu clave se guarda únicamente en este dispositivo (<code>localStorage</code>). Acepta claves nuevas (<code>AQ.</code>) y tradicionales (<code>AIza...</code>) de Google AI Studio.
-      </p>
-      <div class="field" style="margin-bottom:10px">
-        <label for="inputApiKey">API Key de Google AI Studio</label>
-        <div class="key-wrap">
-          <input id="inputApiKey" class="input-box mono" type="password" placeholder="AQ.... o AIzaSy..." autocomplete="off" />
-          <button id="btnToggleKey" class="btn" type="button" title="Mostrar/Ocultar">👁</button>
+        <!-- Results Dashboard -->
+        <div id="resultsSection">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">
+                  <span id="resSymbol" style="font-size:17px">THETAUSDT</span>
+                  <span id="resBiasBadge" class="badge badge-red">SESGO BAJISTA</span>
+                </div>
+                <div id="resSubtitle" class="text-dim" style="font-size:11.5px;margin-top:3px"></div>
+              </div>
+              <button id="btnCopyPlan" class="btn btn-gold-outline" style="padding:6px 10px;font-size:11.5px">📋 Copiar</button>
+            </div>
+            <p id="resSummary" class="selectable" style="font-size:13px;color:#E2E8F0;margin-bottom:10px;"></p>
+            <div id="resBadges" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+
+            <h3 style="font-size:13.5px;margin:12px 0 7px;color:var(--gold)">1. Análisis Top-Down (1D · 4H · 1H)</h3>
+            <div id="resTopDown" class="tf-analysis-grid"></div>
+
+            <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">2. Huellas Institucionales &amp; Liquidez</h3>
+            <div class="movers-grid" style="margin-bottom:0">
+              <div class="sub-card">
+                <h4>Huellas Institucionales</h4>
+                <ul id="resFootprints"></ul>
+              </div>
+              <div class="sub-card">
+                <h4>Piscinas de Liquidez (BSL / SSL)</h4>
+                <ul id="resLiquidity"></ul>
+              </div>
+            </div>
+
+            <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">3. Lectura 15m &amp; Posible Rebote</h3>
+            <div class="sub-card">
+              <p id="resReading15m"></p>
+              <p id="resRebound" style="margin-top:6px;color:var(--gold)"></p>
+            </div>
+
+            <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">4. Plan de Entradas 15m (Riesgo Dinámico)</h3>
+            <div id="resScenarios" class="scenarios-grid"></div>
+
+            <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">5. Reglas de Invalidación y Gestión</h3>
+            <div class="sub-card">
+              <ul id="resRules"></ul>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="field" style="margin-bottom:10px">
-        <label for="selectModel">Modelo Gemini</label>
-        <select id="selectModel" class="select-box">
-          <option value="gemini-3-flash-preview">gemini-3-flash-preview (Recomendado)</option>
-          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-        </select>
-      </div>
-      <div id="apiTestStatus" style="font-size:12px;margin-bottom:12px;min-height:18px"></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
-        <button id="btnTestApi" class="btn btn-gold-outline" type="button">Probar conexión y detectar modelos</button>
-        <button id="btnClearApi" class="btn btn-red" type="button">Borrar</button>
-        <button id="btnSaveApi" class="btn btn-gold" type="button">Guardar</button>
-      </div>
-    </div>
-  </div>
+      </section>
 
-  <!-- MODAL: HISTORY -->
-  <div id="modalHistory" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <strong>Historial de Análisis</strong>
-        <button class="btn" data-close="modalHistory" style="padding:4px 9px">×</button>
-      </div>
-      <div id="historyList"></div>
-      <div style="display:flex;justify-content:flex-end;margin-top:10px">
-        <button id="btnClearHistory" class="btn btn-red" style="font-size:11.5px">Limpiar historial</button>
-      </div>
-    </div>
+      <!-- ==================== VIEW 4: AJUSTES & HISTORIAL ==================== -->
+      <section id="view-settings" class="app-view">
+        <!-- Gemini API Settings -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">✨ Motor IA Gemini (Google AI Studio)</div>
+            <span id="apiSavedBadge" class="badge">Sin clave</span>
+          </div>
+          <p class="text-dim" style="font-size:12px;margin-bottom:10px">
+            Se guarda solo en tu teléfono. Compatible con claves <code>AQ.</code> y <code>AIza...</code>.
+          </p>
+          <div class="field" style="margin-bottom:9px">
+            <label for="inputApiKey">API Key</label>
+            <div class="key-wrap">
+              <input id="inputApiKey" class="input-box mono" type="password" placeholder="AQ.... o AIzaSy..." autocomplete="off" />
+              <button id="btnToggleKey" class="btn" type="button" title="Mostrar/Ocultar">👁</button>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:9px">
+            <label for="selectModel">Modelo Gemini</label>
+            <select id="selectModel" class="select-box">
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview (Recomendado)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            </select>
+          </div>
+          <div id="apiTestStatus" style="font-size:12px;margin-bottom:10px;min-height:16px"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;">
+            <button id="btnSaveApi" class="btn btn-gold" type="button" style="flex:1">Guardar</button>
+            <button id="btnTestApi" class="btn btn-gold-outline" type="button" style="flex:1">Probar y detectar</button>
+            <button id="btnClearApi" class="btn btn-red" type="button">Borrar</button>
+          </div>
+        </div>
+
+        <!-- Native App Preferences -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚙️ Preferencias de la App</div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Auto-analizar SMC al elegir par</strong>
+              <span>Ejecuta el motor local automáticamente al tocar una moneda</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="chkAutoAnalyze" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Vibración táctil (Háptica)</strong>
+              <span>Pulso suave al cambiar de pestaña o terminar un análisis</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="chkHaptics" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Versión instalada</strong>
+              <span>SMC Top-Down Analyzer v1.1 Native UI</span>
+            </div>
+            <button id="btnForceReload" class="btn" style="padding:6px 10px;font-size:11.5px">Buscar actualización</button>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🕒 Historial de Análisis <span id="historyCount" class="badge">0</span></div>
+            <button id="btnClearHistory" class="btn btn-red" style="padding:5px 9px;font-size:11px">Limpiar</button>
+          </div>
+          <div id="historyList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item active" data-nav="market">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <span>Mercado</span>
+      </button>
+      <button class="nav-item" data-nav="chart">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        </span>
+        <span>Gráfico</span>
+      </button>
+      <button class="nav-item" data-nav="analysis">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="analysisNavDot" class="nav-dot"></span>
+        </span>
+        <span>Análisis</span>
+      </button>
+      <button class="nav-item" data-nav="settings">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span>Ajustes</span>
+      </button>
+    </nav>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -1215,7 +1334,6 @@
   (() => {
     'use strict';
 
-    // ==================== STORAGE KEYS ====================
     const LS = {
       API_KEY: 'smc_pwa_api_key',
       MODEL: 'smc_pwa_model',
@@ -1225,18 +1343,20 @@
       RISK: 'smc_pwa_risk',
       STYLE: 'smc_pwa_style',
       SYMBOL: 'smc_pwa_symbol',
-      INTERVAL: 'smc_pwa_interval'
+      INTERVAL: 'smc_pwa_interval',
+      AUTO_ANALYZE: 'smc_pwa_auto_analyze',
+      HAPTICS: 'smc_pwa_haptics'
     };
 
-    // ==================== STATE ====================
     const state = {
-      mode: 'live', // 'live' | 'upload'
-      marketSource: 'futures', // 'futures' | 'spot'
+      activeTab: 'market', // 'market' | 'chart' | 'analysis' | 'settings'
+      analysisMode: 'live', // 'live' | 'upload'
+      marketSource: 'futures',
       allCoins: [],
       precisionMap: {},
       favorites: JSON.parse(localStorage.getItem(LS.FAVS) || '["BTCUSDT","ETHUSDT","THETAUSDT","RENDERUSDT","SOLUSDT","XRPUSDT"]'),
       activeFilter: 'all',
-      visibleLimit: 15,
+      visibleLimit: 20,
       activeSymbol: localStorage.getItem(LS.SYMBOL) || 'THETAUSDT',
       activeTf: '15m',
       candles: { '1d': [], '4h': [], '1h': [], '15m': [] },
@@ -1260,14 +1380,20 @@
       swWaiting: null
     };
 
-    // ==================== DOM HELPERS ====================
     const $ = (id) => document.getElementById(id);
+
+    const haptic = (ms = 10) => {
+      if ($('chkHaptics')?.checked && navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch {}
+      }
+    };
+
     const showToast = (msg) => {
       const t = $('toast');
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
     };
 
     const getPrecision = (sym, fallbackPrice) => {
@@ -1284,8 +1410,7 @@
     const fmtPrice = (val, sym = state.activeSymbol) => {
       const n = Number(val);
       if (!isFinite(n)) return '--';
-      const dec = getPrecision(sym, n);
-      return n.toFixed(dec);
+      return n.toFixed(getPrecision(sym, n));
     };
 
     const fmtVol = (v) => {
@@ -1299,6 +1424,55 @@
 
     const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 
+    // ==================== NATIVE NAVIGATION ====================
+    const TAB_META = {
+      market: { title: 'Mercado Futures', sub: 'Escáner en vivo · Top Ganadoras y Perdedoras' },
+      chart: { title: () => state.activeSymbol, sub: () => `Gráfico interactivo · ${state.activeTf.toUpperCase()} + EMAs + RSI` },
+      analysis: { title: 'Análisis SMC', sub: 'Plan Top-Down · Motor Local & Gemini IA' },
+      settings: { title: 'Ajustes & Historial', sub: 'API Key, preferencias y análisis guardados' }
+    };
+
+    function updateTopBar() {
+      const meta = TAB_META[state.activeTab];
+      $('topBarTitle').textContent = typeof meta.title === 'function' ? meta.title() : meta.title;
+      $('topBarSub').textContent = typeof meta.sub === 'function' ? meta.sub() : meta.sub;
+    }
+
+    function switchTab(tab, silent = false) {
+      if (!TAB_META[tab]) return;
+      state.activeTab = tab;
+      if (!silent) haptic(8);
+
+      document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+      $('view-' + tab).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.toggle('active', n.dataset.nav === tab);
+      });
+
+      $('appViewport').scrollTo({ top: 0, behavior: 'instant' });
+      updateTopBar();
+
+      if (tab === 'chart') {
+        requestAnimationFrame(() => drawChart());
+      } else if (tab === 'analysis') {
+        $('analysisNavDot').classList.remove('show');
+      } else if (tab === 'settings') {
+        renderHistoryList();
+        syncSettingsUI();
+      }
+      resetPolling();
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+    });
+
+    // Block accidental pinch-zoom / context menu on UI chrome
+    document.addEventListener('contextmenu', (e) => {
+      if (!e.target.closest('input, textarea, .selectable')) e.preventDefault();
+    });
+
     // ==================== PWA INSTALL & AUTO-UPDATE ====================
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -1311,7 +1485,7 @@
       state.deferredInstallPrompt.prompt();
       const { outcome } = await state.deferredInstallPrompt.userChoice;
       if (outcome === 'accepted') {
-        showToast('¡Instalando SMC Top-Down Analyzer!');
+        showToast('Instalando SMC Analyzer...');
         $('btnInstallApp').classList.remove('show');
       }
       state.deferredInstallPrompt = null;
@@ -1319,7 +1493,7 @@
 
     window.addEventListener('appinstalled', () => {
       $('btnInstallApp').classList.remove('show');
-      showToast('App instalada en tu pantalla de inicio');
+      showToast('App instalada correctamente');
     });
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1352,11 +1526,24 @@
     }
 
     $('btnApplyUpdate').addEventListener('click', () => {
-      if (state.swWaiting) {
-        state.swWaiting.postMessage({ type: 'SKIP_WAITING' });
-      } else {
-        window.location.reload();
-      }
+      if (state.swWaiting) state.swWaiting.postMessage({ type: 'SKIP_WAITING' });
+      else window.location.reload();
+    });
+
+    $('btnForceReload').addEventListener('click', async () => {
+      haptic(12);
+      showToast('Comprobando actualizaciones...');
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update()));
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch {}
+      setTimeout(() => window.location.reload(), 450);
     });
 
     // ==================== TECHNICAL INDICATORS ====================
@@ -1401,8 +1588,6 @@
     function analyzeTimeframeData(klines) {
       if (!klines || klines.length < 30) return null;
       const closes = klines.map(k => k.c);
-      const highs = klines.map(k => k.h);
-      const lows = klines.map(k => k.l);
       const vols = klines.map(k => k.v);
       const last = klines[klines.length - 1];
 
@@ -1422,12 +1607,10 @@
       const eq = (swingHigh + swingLow) / 2;
       const rangePos = swingHigh > swingLow ? ((last.c - swingLow) / (swingHigh - swingLow)) * 100 : 50;
 
-      // Volume spike & Taker Buy %
       const avgVol20 = vols.slice(-21, -1).reduce((a, b) => a + b, 0) / 20 || 1;
       const volRatio = last.v / avgVol20;
       const takerPct = last.v > 0 ? (last.tbv / last.v) * 100 : 50;
 
-      // Detect nearest Bullish & Bearish FVG in last 35 candles
       let bullFVG = null, bearFVG = null;
       for (let i = klines.length - 2; i >= Math.max(2, klines.length - 35); i--) {
         const c0 = klines[i - 2], c2 = klines[i];
@@ -1435,7 +1618,6 @@
         if (!bearFVG && c2.h < c0.l) bearFVG = { low: c2.h, high: c0.l };
       }
 
-      // EMA Trend Score
       const curE20 = e20[idx], curE55 = e55[idx], curE100 = e100[idx], curE200 = e200[idx];
       let bias = 'NEUTRAL';
       if (curE20 && curE55 && curE200) {
@@ -1448,14 +1630,11 @@
       }
 
       return {
-        price: last.c,
-        open: last.o, high: last.h, low: last.l,
-        closeTime: last.ct,
+        price: last.c, open: last.o, high: last.h, low: last.l, closeTime: last.ct,
         ema7: e7[idx], ema20: curE20, ema55: curE55, ema100: curE100, ema200: curE200,
         rsi6: r6[idx], rsi14: r14[idx], rsi24: r24[idx],
         series: { e7, e20, e55, e100, e200, r14 },
-        swingHigh, swingLow, eq, rangePos,
-        volRatio, takerPct, bullFVG, bearFVG, bias
+        swingHigh, swingLow, eq, rangePos, volRatio, takerPct, bullFVG, bearFVG, bias
       };
     }
 
@@ -1472,7 +1651,7 @@
     }
 
     async function loadMarketEcosystem() {
-      const icon = $('iconRefreshMarket');
+      const icon = $('iconTopRefresh');
       icon.classList.add('spin');
       try {
         let tickers, exInfo;
@@ -1482,7 +1661,7 @@
             fetchJson(API_BASES.futures + '/exchangeInfo')
           ]);
           state.marketSource = 'futures';
-        } catch (err) {
+        } catch {
           [tickers, exInfo] = await Promise.all([
             fetchJson(API_BASES.spot + '/ticker/24hr'),
             fetchJson(API_BASES.spot + '/exchangeInfo')
@@ -1522,12 +1701,12 @@
           })
           .filter(c => isFinite(c.last) && c.last > 0);
 
-        $('marketSourceBadge').textContent = state.marketSource === 'futures' ? 'Binance Futures USDT-M' : 'Binance Spot (Respaldo)';
+        $('topSourceBadge').textContent = state.marketSource === 'futures' ? 'USDT-M' : 'SPOT';
         $('activeTypeBadge').textContent = state.marketSource === 'futures' ? 'PERP' : 'SPOT';
         renderMarketEcosystem();
       } catch (e) {
-        $('marketSourceBadge').textContent = 'Sin conexión a Binance';
-        $('explorerList').innerHTML = `<div class="text-red" style="padding:12px;font-size:12px">No se pudo conectar con Binance (${escapeHtml(e.message)}). Revisa tu internet o usa el modo Subir Capturas.</div>`;
+        $('topSourceBadge').textContent = 'OFFLINE';
+        $('explorerList').innerHTML = `<div class="text-red" style="padding:12px;font-size:12px">No se pudo conectar con Binance (${escapeHtml(e.message)}). Puedes usar Análisis → Subir Capturas.</div>`;
       } finally {
         icon.classList.remove('spin');
       }
@@ -1537,16 +1716,14 @@
       const coins = state.allCoins;
       if (!coins.length) return;
 
-      // Breadth
       const up = coins.filter(c => c.pct > 0).length;
       const dn = coins.length - up;
       const upPct = Math.round((up / coins.length) * 100);
       $('breadthUpText').textContent = `Alcistas: ${up} (${upPct}%)`;
-      $('breadthTotalText').textContent = `${coins.length} pares USDT`;
+      $('breadthTotalText').textContent = `${coins.length} pares`;
       $('breadthDnText').textContent = `Bajistas: ${dn} (${100 - upPct}%)`;
       $('breadthFill').style.width = upPct + '%';
 
-      // Top 5 Gainers & Losers (Vol > $1M)
       const liquid = coins.filter(c => c.vol >= 1e6);
       const pool = liquid.length >= 10 ? liquid : coins;
       const topGainers = [...pool].sort((a, b) => b.pct - a.pct).slice(0, 5);
@@ -1554,7 +1731,6 @@
 
       $('topGainersList').innerHTML = topGainers.map(renderCoinRowHtml).join('');
       $('topLosersList').innerHTML = topLosers.map(renderCoinRowHtml).join('');
-
       renderExplorerList();
     }
 
@@ -1602,6 +1778,7 @@
     }
 
     function toggleFavorite(sym) {
+      haptic(8);
       const i = state.favorites.indexOf(sym);
       if (i >= 0) state.favorites.splice(i, 1);
       else state.favorites.push(sym);
@@ -1623,14 +1800,12 @@
     }
 
     async function fetchSymbolAllTF(symbol, fullSync = true) {
-      if (state.inFlight) {
-        if (state.abortCtrl) state.abortCtrl.abort();
-      }
+      if (state.inFlight && state.abortCtrl) state.abortCtrl.abort();
       state.inFlight = true;
       state.abortCtrl = new AbortController();
       const sig = state.abortCtrl.signal;
       const base = API_BASES[state.marketSource];
-      $('iconManualRefresh').classList.add('spin');
+      $('iconTopRefresh').classList.add('spin');
 
       try {
         const tfs = fullSync ? ['1d', '4h', '1h', '15m'] : [state.activeTf];
@@ -1644,9 +1819,7 @@
 
         const res = await Promise.all(reqs);
         const ticker = res[0];
-        tfs.forEach((tf, idx) => {
-          state.candles[tf] = parseKlines(res[1 + idx]);
-        });
+        tfs.forEach((tf, idx) => { state.candles[tf] = parseKlines(res[1 + idx]); });
         if (state.marketSource === 'futures') {
           const prem = res[res.length - 1];
           state.fundingRate = prem && prem.lastFundingRate !== undefined ? parseFloat(prem.lastFundingRate) * 100 : null;
@@ -1660,23 +1833,19 @@
         state.ticker24h = ticker;
 
         updateTickerUI(ticker, prevPrice);
-        drawChart();
+        if (state.activeTab === 'chart') drawChart();
         updateLiveSetupStatus();
-
-        const now = new Date();
-        $('lastUpdateText').textContent = 'Act: ' + now.toTimeString().slice(0, 8);
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          console.warn('Live fetch warning:', err.message);
-        }
+        if (err.name !== 'AbortError') console.warn('Live fetch warning:', err.message);
       } finally {
         state.inFlight = false;
-        $('iconManualRefresh').classList.remove('spin');
+        $('iconTopRefresh').classList.remove('spin');
       }
     }
 
     function updateTickerUI(t, prevPrice) {
       $('activeSymbolTitle').textContent = state.activeSymbol;
+      $('riskPairLabel').textContent = state.activeSymbol;
       updateActiveFavStar();
       const pEl = $('activePrice');
       const cur = parseFloat(t.lastPrice);
@@ -1697,16 +1866,22 @@
       $('statLow').textContent = fmtPrice(t.lowPrice);
       $('statVol').textContent = fmtVol(t.quoteVolume);
       $('statFunding').textContent = state.fundingRate !== null ? state.fundingRate.toFixed(4) + '%' : 'N/A';
+      if (state.activeTab === 'chart') updateTopBar();
     }
 
-    async function selectCoin(symbol) {
+    async function selectCoin(symbol, navigateToChart = true) {
+      haptic(10);
       state.activeSymbol = symbol;
       state.lastPrice = null;
       localStorage.setItem(LS.SYMBOL, symbol);
+      $('activeSymbolTitle').textContent = symbol;
+      $('riskPairLabel').textContent = symbol;
       renderMarketEcosystem();
+      if (navigateToChart) switchTab('chart', true);
       await fetchSymbolAllTF(symbol, true);
       if ($('chkAutoAnalyze').checked) {
-        runLocalSMCAnalysis();
+        runLocalSMCAnalysis(false);
+        $('analysisNavDot').classList.add('show');
       }
       resetPolling();
     }
@@ -1714,7 +1889,7 @@
     function resetPolling() {
       clearInterval(state.pollTimer);
       clearInterval(state.countdownTimer);
-      const isLiveActive = state.mode === 'live' && state.autoRefresh && state.refreshMs > 0 && document.visibilityState === 'visible';
+      const isLiveActive = state.autoRefresh && state.refreshMs > 0 && document.visibilityState === 'visible' && (state.activeTab === 'chart' || state.activeTab === 'analysis');
       $('liveDot').classList.toggle('paused', !isLiveActive);
       $('liveStatusText').textContent = isLiveActive ? 'EN VIVO' : 'PAUSADO';
       $('liveStatusText').className = isLiveActive ? 'text-green' : 'text-dim';
@@ -1736,7 +1911,7 @@
       }, 1000);
 
       state.pollTimer = setInterval(() => {
-        if (state.mode !== 'live' || document.visibilityState !== 'visible') return;
+        if (document.visibilityState !== 'visible') return;
         state.tickCount++;
         const fullSync = state.tickCount % 6 === 0;
         state.nextTickSec = Math.round(state.refreshMs / 1000);
@@ -1758,7 +1933,7 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.mode === 'live') {
+      if (document.visibilityState === 'visible') {
         fetchSymbolAllTF(state.activeSymbol, true);
       }
       resetPolling();
@@ -1781,7 +1956,7 @@
       const W = rect.width;
       const H = rect.height;
       const padR = 62, padT = 14, padB = 18;
-      const rsiH = 56;
+      const rsiH = 58;
       const chartH = H - padT - padB - rsiH - 12;
       const rsiTop = padT + chartH + 12;
 
@@ -1789,28 +1964,26 @@
       ctx.fillRect(0, 0, W, H);
 
       const analysis = analyzeTimeframeData(klines);
-      const count = Math.min(60, klines.length);
+      const count = Math.min(58, klines.length);
       const startIdx = klines.length - count;
       const visible = klines.slice(startIdx);
 
-      // Update metrics bar
       if (analysis) {
         const parts = [
-          `EMA20: <b style="color:#2DD4BF">${fmtPrice(analysis.ema20)}</b>`,
-          `EMA55: <b style="color:#F0B90B">${fmtPrice(analysis.ema55)}</b>`,
-          `EMA200: <b style="color:#EC4899">${fmtPrice(analysis.ema200)}</b>`,
-          `RSI(14): <b style="color:#E2E8F0">${analysis.rsi14 ? analysis.rsi14.toFixed(1) : '--'}</b>`,
-          `Taker Buy: <b style="color:${analysis.takerPct >= 50 ? '#0ECB81' : '#F6465D'}">${analysis.takerPct.toFixed(0)}%</b>`
+          `E20:<b style="color:#2DD4BF">${fmtPrice(analysis.ema20)}</b>`,
+          `E55:<b style="color:#F0B90B">${fmtPrice(analysis.ema55)}</b>`,
+          `E200:<b style="color:#EC4899">${fmtPrice(analysis.ema200)}</b>`,
+          `RSI:<b style="color:#E2E8F0">${analysis.rsi14 ? analysis.rsi14.toFixed(1) : '--'}</b>`,
+          `Taker:<b style="color:${analysis.takerPct >= 50 ? '#0ECB81' : '#F6465D'}">${analysis.takerPct.toFixed(0)}%</b>`
         ];
         $('tfMetricsBar').innerHTML = parts.map(p => `<span>${p}</span>`).join('');
       }
 
-      // Price range (include active trade overlays if 15m)
       let minP = Math.min(...visible.map(k => k.l));
       let maxP = Math.max(...visible.map(k => k.h));
 
       const overlays = [];
-      if (state.activeTf === '15m' && state.currentAnalysis && state.currentAnalysis.symbol === state.activeSymbol && state.currentAnalysis.scenarios && state.currentAnalysis.scenarios[0]) {
+      if (state.activeTf === '15m' && state.currentAnalysis && state.currentAnalysis.symbol === state.activeSymbol && state.currentAnalysis.scenarios?.[0]) {
         const sc = state.currentAnalysis.scenarios[0];
         if (sc.entryPrice) overlays.push({ label: 'ENT', price: sc.entryPrice, color: '#F0B90B' });
         if (sc.sl) overlays.push({ label: 'SL', price: sc.sl, color: '#F6465D' });
@@ -1830,7 +2003,6 @@
       const yOf = (p) => padT + ((maxP - p) / (maxP - minP)) * chartH;
       const stepX = plotW / count;
 
-      // Grid lines
       ctx.strokeStyle = 'rgba(255,255,255,0.05)';
       ctx.lineWidth = 1;
       ctx.font = '10px ui-monospace, monospace';
@@ -1842,7 +2014,6 @@
         ctx.fillText(fmtPrice(p), plotW + 4, y + 3);
       }
 
-      // Volume bars (bottom 18% of chart)
       const maxV = Math.max(...visible.map(k => k.v)) || 1;
       const volH = chartH * 0.18;
       visible.forEach((k, i) => {
@@ -1853,7 +2024,6 @@
         ctx.fillRect(x, padT + chartH - h, bw, h);
       });
 
-      // Candles
       visible.forEach((k, i) => {
         const cx = i * stepX + stepX / 2;
         const bw = Math.max(2, stepX * 0.66);
@@ -1862,17 +2032,12 @@
         ctx.strokeStyle = col;
         ctx.fillStyle = col;
         ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cx, yOf(k.h));
-        ctx.lineTo(cx, yOf(k.l));
-        ctx.stroke();
-
+        ctx.beginPath(); ctx.moveTo(cx, yOf(k.h)); ctx.lineTo(cx, yOf(k.l)); ctx.stroke();
         const top = yOf(Math.max(k.o, k.c));
         const bot = yOf(Math.min(k.o, k.c));
         ctx.fillRect(cx - bw / 2, top, bw, Math.max(1.5, bot - top));
       });
 
-      // EMAs
       if (analysis) {
         const emaDefs = [
           { key: 7, arr: analysis.series.e7, color: '#38BDF8' },
@@ -1898,7 +2063,6 @@
         });
       }
 
-      // Trade Overlays (15m)
       overlays.forEach(o => {
         const y = yOf(o.price);
         ctx.save();
@@ -1915,7 +2079,6 @@
         ctx.restore();
       });
 
-      // Current price line
       const curY = yOf(visible[visible.length - 1].c);
       ctx.save();
       ctx.strokeStyle = 'rgba(240,185,11,0.55)';
@@ -1923,7 +2086,6 @@
       ctx.beginPath(); ctx.moveTo(0, curY); ctx.lineTo(plotW, curY); ctx.stroke();
       ctx.restore();
 
-      // RSI Subpanel
       ctx.strokeStyle = 'rgba(255,255,255,0.12)';
       ctx.beginPath(); ctx.moveTo(0, rsiTop - 4); ctx.lineTo(W, rsiTop - 4); ctx.stroke();
 
@@ -1957,7 +2119,6 @@
         ctx.fillText('RSI(14)', 6, rsiTop + 10);
       }
 
-      // Hover Crosshair
       if (state.hoverIndex >= 0 && state.hoverIndex < count) {
         const hi = state.hoverIndex;
         const cx = hi * stepX + stepX / 2;
@@ -1985,7 +2146,7 @@
       const plotW = rect.width - 62;
       const x = clientX - rect.left;
       if (x < 0 || x > plotW) { state.hoverIndex = -1; drawChart(); return; }
-      const count = Math.min(60, klines.length);
+      const count = Math.min(58, klines.length);
       state.hoverIndex = Math.min(count - 1, Math.max(0, Math.floor((x / plotW) * count)));
       drawChart();
     }
@@ -1996,10 +2157,10 @@
     canvasEl.addEventListener('touchstart', e => { if (e.touches[0]) handleChartPointer(e.touches[0].clientX); }, { passive: true });
     canvasEl.addEventListener('touchmove', e => { if (e.touches[0]) handleChartPointer(e.touches[0].clientX); }, { passive: true });
     canvasEl.addEventListener('touchend', () => { setTimeout(() => { state.hoverIndex = -1; drawChart(); }, 1800); });
-    window.addEventListener('resize', drawChart);
+    window.addEventListener('resize', () => { if (state.activeTab === 'chart') drawChart(); });
 
-    // ==================== LOCAL SMC ENGINE (ZERO API) ====================
-    function runLocalSMCAnalysis() {
+    // ==================== LOCAL SMC ENGINE ====================
+    function runLocalSMCAnalysis(goToAnalysisTab = true) {
       hideError();
       const d1 = analyzeTimeframeData(state.candles['1d']);
       const h4 = analyzeTimeframeData(state.candles['4h']);
@@ -2007,7 +2168,8 @@
       const m15 = analyzeTimeframeData(state.candles['15m']);
 
       if (!m15 || !h1 || !h4 || !d1) {
-        showError('Primero espera a que carguen las velas en vivo de Binance para ' + state.activeSymbol + '.');
+        if (goToAnalysisTab) switchTab('analysis', true);
+        showError('Espera un momento a que carguen las velas de Binance para ' + state.activeSymbol + '.');
         return;
       }
 
@@ -2015,7 +2177,6 @@
       const p = m15.price;
       const style = $('selectEntryStyle').value;
 
-      // Determine macro bias from 1D + 4H
       let score = 0;
       if (d1.bias.includes('ALCISTA')) score += 2; else if (d1.bias.includes('BAJISTA')) score -= 2;
       if (h4.bias.includes('ALCISTA')) score += 2; else if (h4.bias.includes('BAJISTA')) score -= 2;
@@ -2024,25 +2185,18 @@
       const macroBias = score >= 2 ? 'ALCISTA' : (score <= -2 ? 'BAJISTA' : 'NEUTRAL');
       const zoneLabel = m15.rangePos >= 60 ? 'Premium (Oferta)' : (m15.rangePos <= 40 ? 'Descuento (Demanda)' : 'Equilibrio (50%)');
 
-      // Compute clean SMC Short & Long plans around 15m/1H structure
       const rng15 = Math.max(m15.swingHigh - m15.swingLow, p * 0.012);
       const shortZoneLow = m15.bearFVG ? Math.min(m15.bearFVG.low, m15.swingHigh * 0.996) : (m15.eq + rng15 * 0.25);
       const shortZoneHigh = Math.max(shortZoneLow * 1.003, m15.swingHigh * 0.998);
       const shortEntry = (shortZoneLow + shortZoneHigh) / 2;
       const shortSL = Math.max(m15.swingHigh, shortEntry) * 1.006;
       const shortRisk = Math.max(shortSL - shortEntry, p * 0.005);
-      const shortTP1 = shortEntry - shortRisk * 1.5;
-      const shortTP2 = Math.min(m15.swingLow, shortEntry - shortRisk * 2.5);
-      const shortTP3 = Math.min(h1.swingLow, shortEntry - shortRisk * 3.4);
 
       const longZoneHigh = m15.bullFVG ? Math.max(m15.bullFVG.high, m15.swingLow * 1.004) : (m15.eq - rng15 * 0.25);
       const longZoneLow = Math.min(longZoneHigh * 0.997, m15.swingLow * 1.002);
       const longEntry = (longZoneLow + longZoneHigh) / 2;
       const longSL = Math.min(m15.swingLow, longEntry) * 0.994;
       const longRisk = Math.max(longEntry - longSL, p * 0.005);
-      const longTP1 = longEntry + longRisk * 1.5;
-      const longTP2 = Math.max(m15.swingHigh, longEntry + longRisk * 2.5);
-      const longTP3 = Math.max(h1.swingHigh, longEntry + longRisk * 3.4);
 
       const shortScenario = {
         label: macroBias === 'BAJISTA' ? 'Escenario A: SHORT (Principal — Pro-tendencia)' : 'Escenario B: SHORT (Alternativo — Oferta BSL)',
@@ -2051,9 +2205,9 @@
         entryPrice: shortEntry,
         entryNote: style,
         sl: shortSL,
-        tp1: shortTP1,
-        tp2: shortTP2,
-        tp3: shortTP3
+        tp1: shortEntry - shortRisk * 1.5,
+        tp2: Math.min(m15.swingLow, shortEntry - shortRisk * 2.5),
+        tp3: Math.min(h1.swingLow, shortEntry - shortRisk * 3.4)
       };
 
       const longScenario = {
@@ -2063,88 +2217,71 @@
         entryPrice: longEntry,
         entryNote: style,
         sl: longSL,
-        tp1: longTP1,
-        tp2: longTP2,
-        tp3: longTP3
+        tp1: longEntry + longRisk * 1.5,
+        tp2: Math.max(m15.swingHigh, longEntry + longRisk * 2.5),
+        tp3: Math.max(h1.swingHigh, longEntry + longRisk * 3.4)
       };
-
-      const scenarios = macroBias === 'ALCISTA' ? [longScenario, shortScenario] : [shortScenario, longScenario];
 
       const result = {
         symbol: sym,
-        source: 'Motor Local SMC (Binance en Vivo)',
+        source: 'Motor Local SMC',
         timestamp: new Date().toLocaleString(),
         price: p,
         bias: macroBias,
         zone: zoneLabel,
-        summary: `${sym} presenta una estructura macro ${macroBias.toLowerCase()} (1D: ${d1.bias}, 4H: ${h4.bias}). El precio actual (${fmtPrice(p)}) cotiza en zona de ${zoneLabel} (${m15.rangePos.toFixed(0)}% del rango de 15m ${fmtPrice(m15.swingLow)} – ${fmtPrice(m15.swingHigh)}). Conviene evitar entradas apresuradas en el centro del rango y esperar mitigación de POI tras barrido de liquidez.`,
+        summary: `${sym} mantiene estructura macro ${macroBias.toLowerCase()} (1D: ${d1.bias}, 4H: ${h4.bias}). Cotiza en ${fmtPrice(p)} dentro de zona ${zoneLabel} (${m15.rangePos.toFixed(0)}% del rango 15m ${fmtPrice(m15.swingLow)} – ${fmtPrice(m15.swingHigh)}). Espera mitigación en POI tras barrido de liquidez.`,
         topDown: [
-          {
-            tf: '1D (Diario)',
-            bias: d1.bias,
-            text: `EMA20: ${fmtPrice(d1.ema20)} · EMA55: ${fmtPrice(d1.ema55)} · EMA200: ${fmtPrice(d1.ema200)}. RSI(14) en ${d1.rsi14 ? d1.rsi14.toFixed(1) : '--'}. Rango reciente ${fmtPrice(d1.swingLow)} – ${fmtPrice(d1.swingHigh)}.`
-          },
-          {
-            tf: '4H (Intradía Macro)',
-            bias: h4.bias,
-            text: `EMA20: ${fmtPrice(h4.ema20)} · EMA55: ${fmtPrice(h4.ema55)} · EMA100: ${fmtPrice(h4.ema100)}. RSI(14) en ${h4.rsi14 ? h4.rsi14.toFixed(1) : '--'}. Taker Buy Flow: ${h4.takerPct.toFixed(0)}%.`
-          },
-          {
-            tf: '1H (Estructura Interna)',
-            bias: h1.bias,
-            text: `EMA20: ${fmtPrice(h1.ema20)} · EMA200: ${fmtPrice(h1.ema200)}. RSI(14) en ${h1.rsi14 ? h1.rsi14.toFixed(1) : '--'}. Soportes/resistencias inmediatos en ${fmtPrice(h1.swingLow)} y ${fmtPrice(h1.swingHigh)}.`
-          }
+          { tf: '1D', bias: d1.bias, text: `EMA20: ${fmtPrice(d1.ema20)} · EMA55: ${fmtPrice(d1.ema55)} · EMA200: ${fmtPrice(d1.ema200)}. RSI(14): ${d1.rsi14 ? d1.rsi14.toFixed(1) : '--'}.` },
+          { tf: '4H', bias: h4.bias, text: `EMA20: ${fmtPrice(h4.ema20)} · EMA55: ${fmtPrice(h4.ema55)} · EMA100: ${fmtPrice(h4.ema100)}. Taker Buy: ${h4.takerPct.toFixed(0)}%.` },
+          { tf: '1H', bias: h1.bias, text: `EMA20: ${fmtPrice(h1.ema20)} · EMA200: ${fmtPrice(h1.ema200)}. Extremos: ${fmtPrice(h1.swingLow)} – ${fmtPrice(h1.swingHigh)}.` }
         ],
         footprints: [
-          `Flujo de Órdenes (15m): Taker Buy Volume en ${m15.takerPct.toFixed(1)}% con volumen relativo de ${m15.volRatio.toFixed(2)}x respecto a la media de 20 velas.`,
-          m15.bearFVG ? `Fair Value Gap (FVG) bajista activo en 15m entre ${fmtPrice(m15.bearFVG.low)} y ${fmtPrice(m15.bearFVG.high)}.` : `Sin FVG bajista fresco en 15m; el bloque de oferta principal se concentra cerca de ${fmtPrice(m15.swingHigh)}.`,
-          m15.bullFVG ? `Fair Value Gap (FVG) alcista activo en 15m entre ${fmtPrice(m15.bullFVG.low)} y ${fmtPrice(m15.bullFVG.high)}.` : `Sin FVG alcista fresco en 15m; demanda institucional ubicada cerca del piso en ${fmtPrice(m15.swingLow)}.`
+          `Flujo 15m: Taker Buy ${m15.takerPct.toFixed(1)}% · Volumen ${m15.volRatio.toFixed(2)}x respecto a media de 20 velas.`,
+          m15.bearFVG ? `FVG bajista activo en 15m: ${fmtPrice(m15.bearFVG.low)} – ${fmtPrice(m15.bearFVG.high)}.` : `Oferta principal concentrada en techo de 15m (${fmtPrice(m15.swingHigh)}).`,
+          m15.bullFVG ? `FVG alcista activo en 15m: ${fmtPrice(m15.bullFVG.low)} – ${fmtPrice(m15.bullFVG.high)}.` : `Demanda principal concentrada en piso de 15m (${fmtPrice(m15.swingLow)}).`
         ],
         liquidity: [
-          `Liquidez Superior (BSL): Acumulada sobre el máximo de 15m (${fmtPrice(m15.swingHigh)}) y máximo de 1H (${fmtPrice(h1.swingHigh)}).`,
-          `Liquidez Inferior (SSL): Acumulada bajo el mínimo de 15m (${fmtPrice(m15.swingLow)}) y mínimo estructural de 1H (${fmtPrice(h1.swingLow)}).`,
-          `Punto de Equilibrio (50% 15m): ${fmtPrice(m15.eq)} — zona de alta manipulación (Judas Swing).`
+          `BSL (Liquidez arriba): Sobre ${fmtPrice(m15.swingHigh)} (15m) y ${fmtPrice(h1.swingHigh)} (1H).`,
+          `SSL (Liquidez abajo): Bajo ${fmtPrice(m15.swingLow)} (15m) y ${fmtPrice(h1.swingLow)} (1H).`,
+          `Equilibrio 50% (15m): ${fmtPrice(m15.eq)} — zona propensa a manipulación.`
         ],
-        reading15m: `En 15m el precio cotiza en ${fmtPrice(p)} con RSI(14) en ${m15.rsi14 ? m15.rsi14.toFixed(1) : '--'} y EMA(20) en ${fmtPrice(m15.ema20)}. La tendencia interna es ${m15.bias.toLowerCase()}.`,
-        rebound: `Posible rebote técnico: vigilar absorción tras barrido de SSL bajo ${fmtPrice(m15.swingLow)} para rebote hacia ${fmtPrice(m15.eq)}, o rechazo en BSL sobre ${fmtPrice(m15.swingHigh)} para giro bajista.`,
-        scenarios,
+        reading15m: `Precio en ${fmtPrice(p)}, RSI(14) en ${m15.rsi14 ? m15.rsi14.toFixed(1) : '--'}, EMA(20) en ${fmtPrice(m15.ema20)}. Estructura interna ${m15.bias.toLowerCase()}.`,
+        rebound: `Vigilar absorción tras barrido de SSL bajo ${fmtPrice(m15.swingLow)} hacia ${fmtPrice(m15.eq)}, o rechazo sobre BSL (${fmtPrice(m15.swingHigh)}).`,
+        scenarios: macroBias === 'ALCISTA' ? [longScenario, shortScenario] : [shortScenario, longScenario],
         rules: [
-          `Evitar entrar a mercado en el punto de equilibrio (${fmtPrice(m15.eq)}); esperar confirmación de vela o barrido de liquidez.`,
-          `Invalidación del sesgo ${macroBias}: cierre sólido de vela de 4H rompiendo el extremo estructural contrario (${macroBias === 'BAJISTA' ? fmtPrice(h1.swingHigh) : fmtPrice(h1.swingLow)}).`,
-          `Mover Stop Loss a Break Even al alcanzar TP1 y asegurar parciales (30% – 50%).`
+          `Evitar entradas en el punto de equilibrio (${fmtPrice(m15.eq)}).`,
+          `Invalidación del sesgo ${macroBias}: cierre de vela 4H rompiendo ${macroBias === 'BAJISTA' ? fmtPrice(h1.swingHigh) : fmtPrice(h1.swingLow)}.`,
+          `Proteger a Break Even al tocar TP1 y asegurar parciales (30% – 50%).`
         ]
       };
 
       renderAnalysis(result, true);
-      showToast('Análisis SMC Local completado');
+      if (goToAnalysisTab) switchTab('analysis', true);
+      haptic(15);
+      showToast('Análisis SMC Local listo');
     }
 
-    // ==================== GEMINI IA ANALYSIS ====================
+    // ==================== GEMINI IA ENGINE ====================
     async function detectGeminiModels(apiKey) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
       const resp = await fetch(url);
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error ? data.error.message : 'HTTP ' + resp.status);
-      const models = (data.models || [])
+      return (data.models || [])
         .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
         .map(m => m.name.replace(/^models\//, ''))
         .filter(n => n.includes('gemini'));
-      return models;
     }
 
     async function callGemini(apiKey, model, parts) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const body = {
-        contents: [{ role: 'user', parts }],
-        generationConfig: {
-          temperature: 0.25,
-          responseMimeType: 'application/json'
-        }
-      };
       const resp = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: { temperature: 0.25, responseMimeType: 'application/json' }
+        })
       });
       const data = await resp.json();
       if (!resp.ok) {
@@ -2159,11 +2296,12 @@
 
     async function runGeminiAnalysis() {
       hideError();
+      switchTab('analysis', true);
       const apiKey = (localStorage.getItem(LS.API_KEY) || '').trim();
       let model = localStorage.getItem(LS.MODEL) || 'gemini-3-flash-preview';
 
       if (!apiKey) {
-        showError('Para usar el motor IA Gemini, guarda primero tu API Key de Google AI Studio (AQ. o AIza...) en "Config. API", o usa el botón verde "Motor Local sin API".');
+        showError('Guarda primero tu API Key de Google AI Studio (AQ. o AIza...) en la pestaña Ajustes, o usa el botón verde Motor Local SMC.');
         return;
       }
 
@@ -2176,7 +2314,7 @@
   "zone": "Premium" | "Descuento" | "Equilibrio",
   "summary": "Resumen conciso del sesgo macro y posición actual.",
   "topDown": [
-    {"tf": "1D (Diario)", "bias": "BAJISTA", "text": "..."},
+    {"tf": "1D", "bias": "BAJISTA", "text": "..."},
     {"tf": "4H", "bias": "BAJISTA", "text": "..."},
     {"tf": "1H", "bias": "NEUTRAL", "text": "..."}
   ],
@@ -2190,13 +2328,13 @@
   ],
   "rules": ["Regla 1", "Regla 2", "Regla 3"]
 }
-Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros (no strings).`;
+Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.`;
 
       const parts = [];
-      if (state.mode === 'upload') {
+      if (state.analysisMode === 'upload') {
         const imgs = Object.entries(state.uploads).filter(([, v]) => v);
         if (!imgs.length) {
-          showError('Sube al menos una captura de pantalla (1D, 4H, 1H o 15m) antes de analizar con IA.');
+          showError('Sube al menos una captura (1D, 4H, 1H o 15m) antes de ejecutar el análisis con IA.');
           return;
         }
         parts.push({ text: schemaPrompt + '\n\nAnaliza las siguientes capturas multi-temporalidad:' });
@@ -2210,13 +2348,11 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
         const h1 = analyzeTimeframeData(state.candles['1h']);
         const m15 = analyzeTimeframeData(state.candles['15m']);
         if (!m15) {
-          showError('Espera a que carguen las velas de Binance para ' + state.activeSymbol + '.');
+          showError('Espera a que carguen las velas en vivo de Binance para ' + state.activeSymbol + '.');
           return;
         }
         const payload = {
-          symbol: state.activeSymbol,
-          price: m15.price,
-          fundingRatePct: state.fundingRate,
+          symbol: state.activeSymbol, price: m15.price, fundingRatePct: state.fundingRate,
           '1D': { bias: d1.bias, ema20: d1.ema20, ema55: d1.ema55, ema100: d1.ema100, ema200: d1.ema200, rsi14: d1.rsi14, high40: d1.swingHigh, low40: d1.swingLow },
           '4H': { bias: h4.bias, ema20: h4.ema20, ema55: h4.ema55, ema100: h4.ema100, ema200: h4.ema200, rsi14: h4.rsi14, high40: h4.swingHigh, low40: h4.swingLow, takerBuyPct: h4.takerPct },
           '1H': { bias: h1.bias, ema20: h1.ema20, ema55: h1.ema55, ema200: h1.ema200, rsi14: h1.rsi14, high40: h1.swingHigh, low40: h1.swingLow },
@@ -2235,7 +2371,7 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
           parsed = await callGemini(apiKey, model, parts);
         } catch (err) {
           if (err.status === 404) {
-            showToast('Modelo 404 — detectando modelo activo...');
+            showToast('Detectando modelo activo...');
             const activeModels = await detectGeminiModels(apiKey);
             const fallback = activeModels.find(m => m.includes('flash')) || activeModels[0];
             if (!fallback) throw err;
@@ -2250,27 +2386,27 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
         parsed.source = `Gemini IA (${model})`;
         parsed.timestamp = new Date().toLocaleString();
         renderAnalysis(parsed, true);
-        showToast('Análisis IA completado con ' + model);
+        haptic(20);
+        showToast('Análisis IA completado');
       } catch (err) {
         showError(err.message || String(err));
       } finally {
         btn.disabled = false;
-        btn.textContent = '✨ Ejecutar Análisis SMC con IA Gemini';
+        btn.textContent = '✨ Analizar con IA Gemini';
       }
     }
 
-    // ==================== RENDER RESULTS & RISK CALCULATOR ====================
+    // ==================== RENDER ANALYSIS & RISK ====================
     function renderAnalysis(data, saveToHistory = false) {
       state.currentAnalysis = data;
-      const sec = $('resultsSection');
-      sec.classList.add('show');
+      $('analysisEmpty').classList.add('hidden');
+      $('resultsSection').classList.add('show');
 
       $('resSymbol').textContent = data.symbol || state.activeSymbol;
       const bEl = $('resBiasBadge');
       bEl.textContent = 'SESGO ' + (data.bias || 'NEUTRAL');
       bEl.className = 'badge ' + (data.bias === 'ALCISTA' ? 'badge-green' : data.bias === 'BAJISTA' ? 'badge-red' : 'badge-gold');
-      $('resSourceBadge').textContent = data.source || 'SMC';
-      $('resSubtitle').textContent = `Precio ref: ${fmtPrice(data.price, data.symbol)} · Zona: ${data.zone || '--'} · ${data.timestamp || ''}`;
+      $('resSubtitle').textContent = `${data.source || 'SMC'} · Ref: ${fmtPrice(data.price, data.symbol)} · ${data.timestamp || ''}`;
       $('resSummary').textContent = data.summary || '';
 
       $('resBadges').innerHTML = `
@@ -2292,7 +2428,7 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
       $('resRules').innerHTML = (data.rules || []).map(x => `<li>${escapeHtml(x)}</li>`).join('');
 
       renderScenariosWithRisk();
-      drawChart();
+      if (state.activeTab === 'chart') drawChart();
 
       if (saveToHistory) {
         state.history.unshift(data);
@@ -2300,26 +2436,21 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
         localStorage.setItem(LS.HISTORY, JSON.stringify(state.history));
         updateHistoryBadge();
       }
-      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function renderScenariosWithRisk() {
       const data = state.currentAnalysis;
-      if (!data || !Array.isArray(data.scenarios)) return;
       const capital = parseFloat($('inputCapital').value) || 100;
       const riskPct = parseFloat($('inputRiskPct').value) || 1.5;
       const riskUsd = capital * (riskPct / 100);
       $('riskUsdDisplay').textContent = riskUsd.toFixed(2) + ' USDT';
+      if (!data || !Array.isArray(data.scenarios)) return;
 
       const sym = data.symbol || state.activeSymbol;
       $('resScenarios').innerHTML = data.scenarios.map((sc, idx) => {
         const isShort = sc.side === 'SHORT';
-        const ent = Number(sc.entryPrice);
-        const sl = Number(sc.sl);
-        const tp1 = Number(sc.tp1);
-        const tp2 = Number(sc.tp2);
-        const tp3 = Number(sc.tp3);
-
+        const ent = Number(sc.entryPrice), sl = Number(sc.sl);
+        const tp1 = Number(sc.tp1), tp2 = Number(sc.tp2), tp3 = Number(sc.tp3);
         const slDist = Math.abs(ent - sl);
         const slPct = ent > 0 ? (slDist / ent) * 100 : 1;
         const rr1 = slDist > 0 ? Math.abs(tp1 - ent) / slDist : 0;
@@ -2333,11 +2464,11 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
         return `
           <div class="scenario-card ${isShort ? 'short' : 'long'}">
             <div class="scenario-head">
-              <strong style="font-size:13.5px">${escapeHtml(sc.label)}</strong>
+              <strong style="font-size:13px">${escapeHtml(sc.label)}</strong>
               <span class="badge ${isShort ? 'badge-red' : 'badge-green'}">${sc.side}</span>
             </div>
             <div id="liveStatus_${idx}" class="live-status-pill">Esperando precio en vivo...</div>
-            <table class="levels-table">
+            <table class="levels-table selectable">
               <tr><td class="text-dim">Zona POI</td><td>${escapeHtml(sc.poi)}</td></tr>
               <tr><td class="text-dim">Entrada Óptima</td><td class="text-gold">${fmtPrice(ent, sym)}</td></tr>
               <tr><td class="text-dim">Stop Loss (SL)</td><td class="text-red">${fmtPrice(sl, sym)} (${slPct.toFixed(2)}%)</td></tr>
@@ -2346,10 +2477,10 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
               <tr><td class="text-dim">Take Profit 3</td><td class="text-green">${fmtPrice(tp3, sym)} (1:${rr3.toFixed(1)})</td></tr>
             </table>
             <div class="risk-box">
-              <div><span>Tamaño Posición</span><strong>${posUsdt.toFixed(1)} USDT</strong></div>
+              <div><span>Posición</span><strong>${posUsdt.toFixed(1)} USDT</strong></div>
               <div><span>Cantidad (${sym.replace('USDT','')})</span><strong>${qty.toFixed(qty >= 100 ? 1 : 3)}</strong></div>
-              <div><span>Apalanc. Máx. Seguro</span><strong class="text-gold">${safeLev}x</strong></div>
-              <div><span>Beneficio TP2 / Riesgo</span><strong class="text-green">+$${(riskUsd * rr2).toFixed(2)} / -$${riskUsd.toFixed(2)}</strong></div>
+              <div><span>Apalanc. Seguro</span><strong class="text-gold">${safeLev}x</strong></div>
+              <div><span>TP2 / Riesgo</span><strong class="text-green">+$${(riskUsd * rr2).toFixed(2)} / -$${riskUsd.toFixed(2)}</strong></div>
             </div>
           </div>`;
       }).join('');
@@ -2359,66 +2490,57 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
 
     function updateLiveSetupStatus() {
       const data = state.currentAnalysis;
-      if (!data || !Array.isArray(data.scenarios) || !state.lastPrice) return;
-      if (data.symbol !== state.activeSymbol) return;
+      if (!data || !Array.isArray(data.scenarios) || !state.lastPrice || data.symbol !== state.activeSymbol) return;
       const cur = state.lastPrice;
-
       data.scenarios.forEach((sc, idx) => {
         const el = $('liveStatus_' + idx);
         if (!el) return;
         const isShort = sc.side === 'SHORT';
         const ent = Number(sc.entryPrice), sl = Number(sc.sl), tp1 = Number(sc.tp1);
         const distPct = ((cur - ent) / ent) * 100;
-
         let text = `A ${distPct >= 0 ? '+' : ''}${distPct.toFixed(2)}% de Entrada`;
         let color = 'var(--gold)';
         if (Math.abs(distPct) <= 0.35) { text = '🎯 EN ZONA DE ENTRADA'; color = 'var(--gold)'; }
         else if ((isShort && cur >= sl) || (!isShort && cur <= sl)) { text = '⛔ SL alcanzado / Invalidado'; color = 'var(--red)'; }
         else if ((isShort && cur <= tp1) || (!isShort && cur >= tp1)) { text = '✅ TP1 alcanzado'; color = 'var(--green)'; }
-
         el.textContent = text;
         el.style.color = color;
       });
     }
 
-    // ==================== DEMO THETAUSDT ====================
     function loadDemoTheta() {
       hideError();
       const demo = {
-        symbol: 'THETAUSDT',
-        source: 'Ejemplo Demo SMC',
-        timestamp: 'Referencia THETAUSDT',
-        price: 0.1120,
-        bias: 'BAJISTA',
-        zone: 'Equilibrio (50%)',
-        summary: 'THETAUSDT mantiene una estructura macro bajista dominante, pero en el corto plazo (0.1120) se encuentra en el punto de equilibrio del rango 15m (0.1088 – 0.1152) con fuerte compresión de EMAs previa a expansión.',
+        symbol: 'THETAUSDT', source: 'Demo SMC', timestamp: 'Referencia THETAUSDT',
+        price: 0.1120, bias: 'BAJISTA', zone: 'Equilibrio (50%)',
+        summary: 'THETAUSDT mantiene estructura macro bajista dominante. En 0.1120 cotiza en equilibrio exacto del rango 15m (0.1088 – 0.1152) con compresión de EMAs previa a expansión.',
         topDown: [
-          { tf: '1D (Diario)', bias: 'BAJISTA', text: 'Desde 0.2455 ejecuta BOS bajistas continuos con EMAs alineadas a la baja. EMA(20) en 0.1157 actúa como oferta principal.' },
-          { tf: '4H', bias: 'BAJISTA', text: 'Máximos decrecientes claros (0.1365 → 0.1204 → 0.1152). EMA(100) en 0.1151 converge con EMA(20) diaria formando muro institucional.' },
-          { tf: '1H', bias: 'NEUTRAL', text: 'Tras suelo en 0.1071 generó CHoCH interno pero la EMA(200) en 0.1127 frena el avance con fuerte compresión.' }
+          { tf: '1D', bias: 'BAJISTA', text: 'BOS bajistas continuos con EMAs alineadas a la baja. EMA(20) en 0.1157 actúa como oferta principal.' },
+          { tf: '4H', bias: 'BAJISTA', text: 'Máximos decrecientes (0.1365 → 0.1204 → 0.1152). EMA(100) en 0.1151 confluye con resistencia diaria.' },
+          { tf: '1H', bias: 'NEUTRAL', text: 'Tras suelo en 0.1071 generó CHoCH interno pero la EMA(200) en 0.1127 frena el avance.' }
         ],
         footprints: [
-          'Absorción institucional en 0.0984 (1D/4H): mecha inferior extensa con pico máximo de volumen barriendo SSL bajo 0.1000.',
-          'Trampas alcistas / Inducements en 1H hacia 0.1152 – 0.1165 con rechazo inmediato sobre OB bajista.'
+          'Absorción institucional en 0.0984 (1D/4H): mecha inferior extensa con pico de volumen barriendo SSL bajo 0.1000.',
+          'Inducements alcistas en 1H hacia 0.1152 – 0.1165 con rechazo inmediato sobre OB bajista.'
         ],
         liquidity: [
-          'Liquidez Superior (BSL): Acumulada sobre 0.1152 y la mecha previa de 1H (~0.1160).',
-          'Liquidez Inferior (SSL): Acumulada bajo 0.1099, 0.1088 y el mínimo estructural de 1H en 0.1071.'
+          'BSL (Arriba): Acumulada sobre 0.1152 y mecha de 1H (~0.1160).',
+          'SSL (Abajo): Acumulada bajo 0.1099, 0.1088 y mínimo 1H en 0.1071.'
         ],
-        reading15m: 'Tras barrer 0.1152 produjo desplazamiento bajista hasta 0.1099 dejando FVG y OB bajista sin mitigar en 0.1135 – 0.1150.',
-        rebound: 'Posible rebote técnico desde 0.1088 si barre SSL sin perder 0.1071, o expansión breve si cierra sobre 0.1127 hacia oferta superior.',
+        reading15m: 'Tras barrer 0.1152 produjo desplazamiento bajista hasta 0.1099 dejando FVG y OB bajista en 0.1135 – 0.1150.',
+        rebound: 'Posible rebote técnico desde 0.1088 si barre SSL sin perder 0.1071.',
         scenarios: [
-          { label: 'Escenario A: SHORT (Principal — Pro-tendencia)', side: 'SHORT', poi: '0.1138 – 0.1148', entryPrice: 0.1142, entryNote: 'Rechazo / CHoCH 1m-5m', sl: 0.1162, tp1: 0.1105, tp2: 0.1088, tp3: 0.1071 },
-          { label: 'Escenario B: LONG (Alternativo — Rebote SSL)', side: 'LONG', poi: '0.1085 – 0.1094', entryPrice: 0.1090, entryNote: 'Mecha rechazo > 0.1095', sl: 0.1068, tp1: 0.1120, tp2: 0.1148, tp3: 0.1152 }
+          { label: 'Escenario A: SHORT (Principal)', side: 'SHORT', poi: '0.1138 – 0.1148', entryPrice: 0.1142, entryNote: 'Rechazo / CHoCH 1m-5m', sl: 0.1162, tp1: 0.1105, tp2: 0.1088, tp3: 0.1071 },
+          { label: 'Escenario B: LONG (Rebote SSL)', side: 'LONG', poi: '0.1085 – 0.1094', entryPrice: 0.1090, entryNote: 'Mecha rechazo > 0.1095', sl: 0.1068, tp1: 0.1120, tp2: 0.1148, tp3: 0.1152 }
         ],
         rules: [
-          'No entrar en 0.1120 (equilibrio exacto del rango, alto riesgo de Judas Swing).',
-          'Invalidación bajista: cierre firme de vela de 4H por encima de 0.1165.',
-          'Arriesgar 1% – 2% fijo por operación y proteger a Break Even en TP1.'
+          'No entrar en 0.1120 (equilibrio del rango, riesgo de Judas Swing).',
+          'Invalidación bajista: cierre firme de vela 4H sobre 0.1165.',
+          'Arriesgar 1% – 2% fijo y mover a Break Even al tocar TP1.'
         ]
       };
       renderAnalysis(demo, false);
-      showToast('Ejemplo Demo THETAUSDT cargado');
+      showToast('Demo THETAUSDT cargada');
     }
 
     // ==================== IMAGE COMPRESSION ====================
@@ -2448,11 +2570,8 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
       });
     }
 
-    // ==================== MODALS, ERRORS & HISTORY ====================
-    function showError(msg) {
-      $('errorText').textContent = msg;
-      $('errorBanner').classList.add('show');
-    }
+    // ==================== SETTINGS, ERRORS & HISTORY ====================
+    function showError(msg) { $('errorText').textContent = msg; $('errorBanner').classList.add('show'); }
     function hideError() { $('errorBanner').classList.remove('show'); }
 
     function populateModelSelect(models, current) {
@@ -2463,82 +2582,74 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
       if (current && merged.includes(current)) sel.value = current;
     }
 
-    function updateHistoryBadge() {
-      $('historyCount').textContent = state.history.length;
+    function syncSettingsUI() {
+      const k = (localStorage.getItem(LS.API_KEY) || '').trim();
+      $('inputApiKey').value = k;
+      populateModelSelect([], localStorage.getItem(LS.MODEL) || 'gemini-3-flash-preview');
+      const badge = $('apiSavedBadge');
+      badge.textContent = k ? 'Clave guardada' : 'Sin clave';
+      badge.className = 'badge ' + (k ? 'badge-green' : '');
     }
 
-    function renderHistoryModal() {
+    function updateHistoryBadge() { $('historyCount').textContent = state.history.length; }
+
+    function renderHistoryList() {
       const el = $('historyList');
       if (!state.history.length) {
-        el.innerHTML = '<div class="text-dim" style="padding:16px;text-align:center;font-size:12.5px">Aún no hay análisis guardados.</div>';
+        el.innerHTML = '<div class="text-dim" style="padding:14px;text-align:center;font-size:12px">Aún no hay análisis guardados.</div>';
         return;
       }
       el.innerHTML = state.history.map((h, i) => `
         <div class="history-item">
           <div>
             <strong>${escapeHtml(h.symbol)}</strong>
-            <span class="badge ${h.bias === 'ALCISTA' ? 'badge-green' : h.bias === 'BAJISTA' ? 'badge-red' : 'badge-gold'}" style="margin-left:6px">${escapeHtml(h.bias)}</span>
-            <div class="text-dim" style="font-size:11px;margin-top:3px">${escapeHtml(h.source || '')} · ${escapeHtml(h.timestamp || '')}</div>
+            <span class="badge ${h.bias === 'ALCISTA' ? 'badge-green' : h.bias === 'BAJISTA' ? 'badge-red' : 'badge-gold'}" style="margin-left:5px">${escapeHtml(h.bias)}</span>
+            <div class="text-dim" style="font-size:11px;margin-top:2px">${escapeHtml(h.source || '')} · ${escapeHtml(h.timestamp || '')}</div>
           </div>
           <div style="display:flex;gap:6px">
-            <button class="btn btn-gold-outline" data-load-hist="${i}" style="padding:5px 9px;font-size:11.5px">Ver</button>
-            <button class="btn btn-red" data-del-hist="${i}" style="padding:5px 8px;font-size:11.5px">×</button>
+            <button class="btn btn-gold-outline" data-load-hist="${i}" style="padding:6px 10px;font-size:11.5px">Abrir</button>
+            <button class="btn btn-red" data-del-hist="${i}" style="padding:6px 9px;font-size:11.5px">×</button>
           </div>
         </div>
       `).join('');
     }
 
     // ==================== EVENT WIRING ====================
-    $('tabLive').addEventListener('click', () => {
-      state.mode = 'live';
-      $('tabLive').classList.add('active');
-      $('tabUpload').classList.remove('active');
-      $('liveSection').classList.remove('hidden');
-      $('uploadSection').classList.add('hidden');
-      drawChart();
-      resetPolling();
+    $('btnTopRefresh').addEventListener('click', () => {
+      haptic(10);
+      if (state.activeTab === 'market') loadMarketEcosystem();
+      else fetchSymbolAllTF(state.activeSymbol, true);
     });
 
-    $('tabUpload').addEventListener('click', () => {
-      state.mode = 'upload';
-      $('tabUpload').classList.add('active');
-      $('tabLive').classList.remove('active');
-      $('uploadSection').classList.remove('hidden');
-      $('liveSection').classList.add('hidden');
-      resetPolling();
-    });
+    $('btnChangePair').addEventListener('click', () => switchTab('market'));
 
-    // Delegated clicks for coin rows & favorite stars
     ['topGainersList', 'topLosersList', 'explorerList'].forEach(id => {
       $(id).addEventListener('click', (e) => {
         const favBtn = e.target.closest('[data-fav]');
-        if (favBtn) {
-          e.stopPropagation();
-          toggleFavorite(favBtn.dataset.fav);
-          return;
-        }
+        if (favBtn) { e.stopPropagation(); toggleFavorite(favBtn.dataset.fav); return; }
         const row = e.target.closest('[data-pick]');
-        if (row) selectCoin(row.dataset.pick);
+        if (row) selectCoin(row.dataset.pick, true);
       });
     });
 
     $('btnFavActive').addEventListener('click', () => toggleFavorite(state.activeSymbol));
-    $('btnRefreshMarket').addEventListener('click', loadMarketEcosystem);
-    $('coinSearch').addEventListener('input', () => { state.visibleLimit = 15; renderExplorerList(); });
+    $('coinSearch').addEventListener('input', () => { state.visibleLimit = 20; renderExplorerList(); });
     $('coinSort').addEventListener('change', renderExplorerList);
-    $('btnShowMoreCoins').addEventListener('click', () => { state.visibleLimit += 30; renderExplorerList(); });
+    $('btnShowMoreCoins').addEventListener('click', () => { haptic(8); state.visibleLimit += 30; renderExplorerList(); });
 
     $('filterChips').addEventListener('click', (e) => {
       const chip = e.target.closest('.chip');
       if (!chip) return;
+      haptic(8);
       document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
       chip.classList.add('active');
       state.activeFilter = chip.dataset.filter;
-      state.visibleLimit = 15;
+      state.visibleLimit = 20;
       renderExplorerList();
     });
 
     $('btnToggleAuto').addEventListener('click', () => {
+      haptic(8);
       state.autoRefresh = !state.autoRefresh;
       resetPolling();
     });
@@ -2550,14 +2661,14 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
       resetPolling();
     });
 
-    $('btnManualRefresh').addEventListener('click', () => fetchSymbolAllTF(state.activeSymbol, true));
-
     $('chartTfTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('.tf-btn');
       if (!btn) return;
+      haptic(8);
       document.querySelectorAll('#chartTfTabs .tf-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.activeTf = btn.dataset.tf;
+      updateTopBar();
       drawChart();
       updateCandleCloseTimer();
     });
@@ -2565,13 +2676,38 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
     $('emaToggles').addEventListener('click', (e) => {
       const btn = e.target.closest('.ema-btn');
       if (!btn) return;
+      haptic(6);
       const k = parseInt(btn.dataset.ema, 10);
       state.emaVisible[k] = !state.emaVisible[k];
       btn.classList.toggle('on', state.emaVisible[k]);
       drawChart();
     });
 
-    // Uploads
+    $('btnChartLocal').addEventListener('click', () => runLocalSMCAnalysis(true));
+    $('btnChartGemini').addEventListener('click', () => {
+      state.analysisMode = 'live';
+      $('segLive').classList.add('active');
+      $('segUpload').classList.remove('active');
+      $('uploadCard').classList.add('hidden');
+      runGeminiAnalysis();
+    });
+
+    $('segLive').addEventListener('click', () => {
+      haptic(8);
+      state.analysisMode = 'live';
+      $('segLive').classList.add('active');
+      $('segUpload').classList.remove('active');
+      $('uploadCard').classList.add('hidden');
+    });
+
+    $('segUpload').addEventListener('click', () => {
+      haptic(8);
+      state.analysisMode = 'upload';
+      $('segUpload').classList.add('active');
+      $('segLive').classList.remove('active');
+      $('uploadCard').classList.remove('hidden');
+    });
+
     document.querySelectorAll('[data-input]').forEach(inp => {
       inp.addEventListener('change', async (e) => {
         const tf = inp.dataset.input;
@@ -2587,42 +2723,34 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
 
     document.querySelectorAll('[data-clear]').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+        e.preventDefault(); e.stopPropagation();
         const tf = btn.dataset.clear;
         state.uploads[tf] = null;
         const slot = btn.closest('.upload-slot');
         slot.classList.remove('has-img');
         slot.querySelector('input').value = '';
-        slot.querySelector('.slot-placeholder').innerHTML = `<div style="font-size:20px">📊</div><div style="font-size:12px;margin-top:4px">Subir ${tf}</div>`;
+        slot.querySelector('.slot-placeholder').innerHTML = `<div style="font-size:20px">📊</div><div style="font-size:11.5px;margin-top:3px">Subir ${tf}</div>`;
       });
     });
 
-    // Risk inputs
     ['inputCapital', 'inputRiskPct', 'selectEntryStyle'].forEach(id => {
       $(id).addEventListener('input', () => {
         localStorage.setItem(LS.CAPITAL, $('inputCapital').value);
         localStorage.setItem(LS.RISK, $('inputRiskPct').value);
         localStorage.setItem(LS.STYLE, $('selectEntryStyle').value);
-        const cap = parseFloat($('inputCapital').value) || 0;
-        const rp = parseFloat($('inputRiskPct').value) || 0;
-        $('riskUsdDisplay').textContent = (cap * (rp / 100)).toFixed(2) + ' USDT';
         renderScenariosWithRisk();
       });
     });
 
-    $('btnAnalyzeLocal').addEventListener('click', runLocalSMCAnalysis);
+    $('btnAnalyzeLocal').addEventListener('click', () => runLocalSMCAnalysis(true));
     $('btnAnalyzeGemini').addEventListener('click', runGeminiAnalysis);
     $('btnLoadDemo').addEventListener('click', loadDemoTheta);
 
-    // Error banner actions
     $('btnCloseError').addEventListener('click', hideError);
-    $('btnErrApi').addEventListener('click', () => $('modalApi').classList.add('open'));
-    $('btnErrDetect').addEventListener('click', () => { $('modalApi').classList.add('open'); $('btnTestApi').click(); });
-    $('btnErrLocal').addEventListener('click', runLocalSMCAnalysis);
+    $('btnErrApi').addEventListener('click', () => switchTab('settings'));
+    $('btnErrLocal').addEventListener('click', () => runLocalSMCAnalysis(true));
     $('btnErrDemo').addEventListener('click', loadDemoTheta);
 
-    // Copy Plan
     $('btnCopyPlan').addEventListener('click', async () => {
       const d = state.currentAnalysis;
       if (!d) return;
@@ -2634,37 +2762,30 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
       ].join('\n');
       try {
         await navigator.clipboard.writeText(lines);
-        showToast('Plan de trading copiado');
+        haptic(12);
+        showToast('Plan copiado al portapapeles');
       } catch {
         showToast('No se pudo copiar automáticamente');
       }
     });
 
-    // API Modal
-    $('btnOpenApi').addEventListener('click', () => {
-      $('inputApiKey').value = localStorage.getItem(LS.API_KEY) || '';
-      populateModelSelect([], localStorage.getItem(LS.MODEL) || 'gemini-3-flash-preview');
-      $('apiTestStatus').textContent = '';
-      $('modalApi').classList.add('open');
-    });
-
+    // Settings Events
     $('btnToggleKey').addEventListener('click', () => {
       const inp = $('inputApiKey');
       inp.type = inp.type === 'password' ? 'text' : 'password';
     });
 
     $('btnSaveApi').addEventListener('click', () => {
-      const k = $('inputApiKey').value.trim();
-      const m = $('selectModel').value;
-      localStorage.setItem(LS.API_KEY, k);
-      localStorage.setItem(LS.MODEL, m);
-      $('modalApi').classList.remove('open');
+      haptic(12);
+      localStorage.setItem(LS.API_KEY, $('inputApiKey').value.trim());
+      localStorage.setItem(LS.MODEL, $('selectModel').value);
+      syncSettingsUI();
       showToast('Configuración API guardada');
     });
 
     $('btnClearApi').addEventListener('click', () => {
       localStorage.removeItem(LS.API_KEY);
-      $('inputApiKey').value = '';
+      syncSettingsUI();
       $('apiTestStatus').innerHTML = '<span class="text-dim">Clave borrada del dispositivo.</span>';
     });
 
@@ -2681,24 +2802,30 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
         populateModelSelect(models, best);
         localStorage.setItem(LS.API_KEY, k);
         if (best) localStorage.setItem(LS.MODEL, best);
-        $('apiTestStatus').innerHTML = `<span class="text-green">✅ Conexión OK (${models.length} modelos). Seleccionado: <b>${escapeHtml(best)}</b></span>`;
+        syncSettingsUI();
+        haptic(15);
+        $('apiTestStatus').innerHTML = `<span class="text-green">✅ Conexión OK (${models.length} modelos). Activo: <b>${escapeHtml(best)}</b></span>`;
       } catch (err) {
         $('apiTestStatus').innerHTML = `<span class="text-red">❌ Error: ${escapeHtml(err.message)}</span>`;
       }
     });
 
-    // History Modal
-    $('btnOpenHistory').addEventListener('click', () => {
-      renderHistoryModal();
-      $('modalHistory').classList.add('open');
+    $('chkAutoAnalyze').addEventListener('change', (e) => {
+      localStorage.setItem(LS.AUTO_ANALYZE, e.target.checked ? '1' : '0');
     });
+
+    $('chkHaptics').addEventListener('change', (e) => {
+      localStorage.setItem(LS.HAPTICS, e.target.checked ? '1' : '0');
+      if (e.target.checked) haptic(12);
+    });
+
     $('historyList').addEventListener('click', (e) => {
       const loadBtn = e.target.closest('[data-load-hist]');
       if (loadBtn) {
         const idx = parseInt(loadBtn.dataset.loadHist, 10);
         if (state.history[idx]) {
           renderAnalysis(state.history[idx], false);
-          $('modalHistory').classList.remove('open');
+          switchTab('analysis');
         }
         return;
       }
@@ -2707,22 +2834,16 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
         state.history.splice(parseInt(delBtn.dataset.delHist, 10), 1);
         localStorage.setItem(LS.HISTORY, JSON.stringify(state.history));
         updateHistoryBadge();
-        renderHistoryModal();
+        renderHistoryList();
       }
     });
+
     $('btnClearHistory').addEventListener('click', () => {
       state.history = [];
       localStorage.setItem(LS.HISTORY, '[]');
       updateHistoryBadge();
-      renderHistoryModal();
-    });
-
-    // Close modals
-    document.querySelectorAll('[data-close]').forEach(btn => {
-      btn.addEventListener('click', () => $(btn.dataset.close).classList.remove('open'));
-    });
-    document.querySelectorAll('.modal-backdrop').forEach(bd => {
-      bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+      renderHistoryList();
+      showToast('Historial borrado');
     });
 
     // ==================== BOOT ====================
@@ -2736,13 +2857,17 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros 
       $('refreshInterval').value = String(state.refreshMs);
       state.autoRefresh = state.refreshMs > 0;
 
-      const cap = parseFloat($('inputCapital').value) || 100;
-      const rp = parseFloat($('inputRiskPct').value) || 1.5;
-      $('riskUsdDisplay').textContent = (cap * (rp / 100)).toFixed(2) + ' USDT';
+      $('chkAutoAnalyze').checked = localStorage.getItem(LS.AUTO_ANALYZE) === '1';
+      $('chkHaptics').checked = localStorage.getItem(LS.HAPTICS) !== '0';
+
+      $('riskPairLabel').textContent = state.activeSymbol;
+      renderScenariosWithRisk();
       updateHistoryBadge();
+      syncSettingsUI();
+      updateTopBar();
 
       loadMarketEcosystem();
-      fetchSymbolAllTF(state.activeSymbol, true).then(() => resetPolling());
+      fetchSymbolAllTF(state.activeSymbol, true);
     }
 
     init();

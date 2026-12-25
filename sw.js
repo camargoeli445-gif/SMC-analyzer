@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'smc-analyzer-v1.0.0';
+const CACHE_VERSION = 'smc-analyzer-v1.1.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Bypass cache for live Binance & Gemini API requests
+  // Never cache live market APIs or Gemini API
   if (
     url.hostname.includes('binance.com') ||
     url.hostname.includes('googleapis.com')
