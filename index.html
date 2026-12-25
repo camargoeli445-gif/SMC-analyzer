@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>SMC Analyzer</title>
-  <meta name="description" content="Terminal de análisis Smart Money Concepts multi-temporalidad conectada a Binance Futures en vivo y Gemini IA." />
+  <meta name="description" content="Terminal institucional Smart Money Concepts multi-temporalidad con swings, BOS/CHoCH, Order Blocks, EQH/EQL, filtro BTC y Gemini IA." />
   <meta name="theme-color" content="#0B0E11" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -31,6 +31,7 @@
       --red: #F6465D;
       --red-dim: rgba(246, 70, 93, 0.14);
       --blue: #38BDF8;
+      --blue-dim: rgba(56, 189, 248, 0.14);
       --purple: #A78BFA;
       --radius: 14px;
       --radius-sm: 10px;
@@ -217,7 +218,7 @@
     }
     .nav-dot.show { display: block; }
 
-    /* Update Banner (inside shell under top nav) */
+    /* Update Banner */
     .update-banner {
       display: none;
       flex-shrink: 0;
@@ -232,7 +233,7 @@
     }
     .update-banner.show { display: flex; }
 
-    /* Internal Scrollable Viewport (extra bottom space clears Netlify badge) */
+    /* Internal Scrollable Viewport */
     .app-viewport {
       flex: 1;
       overflow-y: auto;
@@ -295,6 +296,27 @@
     .badge-green { background: var(--green-dim); color: var(--green); border-color: rgba(14,203,129,0.35); }
     .badge-red { background: var(--red-dim); color: var(--red); border-color: rgba(246,70,93,0.35); }
     .badge-gold { background: var(--gold-dim); color: var(--gold); border-color: rgba(240,185,11,0.35); }
+    .badge-blue { background: var(--blue-dim); color: var(--blue); border-color: rgba(56,189,248,0.35); }
+
+    .btc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(240, 185, 11, 0.06);
+      border: 1px solid rgba(240, 185, 11, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+    }
+    .btc-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
 
     .btn {
       display: inline-flex;
@@ -342,7 +364,6 @@
       outline: none;
     }
 
-    /* Segmented control */
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -581,10 +602,15 @@
       opacity: 0.4;
     }
     .ema-btn.on { opacity: 1; }
+    .smc-toggle-btn {
+      border-color: rgba(240, 185, 11, 0.55);
+      color: var(--gold);
+      background: var(--gold-dim);
+    }
     .chart-wrap {
       position: relative;
       width: 100%;
-      height: 340px;
+      height: 360px;
       background: #0D1117;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -606,6 +632,12 @@
       max-width: calc(100% - 16px);
       line-height: 1.4;
       display: none;
+    }
+    .smc-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
     }
     .chart-cta-grid {
       display: grid;
@@ -829,7 +861,6 @@
     .setting-info strong { display: block; font-size: 13px; }
     .setting-info span { display: block; font-size: 11.5px; color: var(--text-dim); margin-top: 1px; }
 
-    /* Native iOS/Android Toggle Switch */
     .toggle {
       position: relative;
       display: inline-block;
@@ -877,7 +908,6 @@
       margin-bottom: 8px;
     }
 
-    /* Toast (safely positioned above Netlify badge area) */
     .toast {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom) + 74px);
@@ -904,6 +934,7 @@
     .text-green { color: var(--green); }
     .text-red { color: var(--red); }
     .text-gold { color: var(--gold); }
+    .text-blue { color: var(--blue); }
     .text-dim { color: var(--text-dim); }
     .mono { font-family: var(--font-mono); }
   </style>
@@ -923,7 +954,7 @@
             <span id="topBarTitle">Mercado Futures</span>
             <span id="topSourceBadge" class="badge badge-gold">USDT-M</span>
           </div>
-          <div id="topBarSub" class="top-sub">SMC Top-Down Analyzer · v1.1.1</div>
+          <div id="topBarSub" class="top-sub">SMC Institutional Engine · v1.2</div>
         </div>
       </div>
       <div class="top-actions">
@@ -1035,6 +1066,14 @@
 
       <!-- ==================== VIEW 2: GRÁFICO ==================== -->
       <section id="view-chart" class="app-view">
+        <div id="chartBtcStrip" class="btc-strip">
+          <div class="btc-strip-left">
+            <strong class="text-gold">₿ Filtro BTC:</strong>
+            <span id="chartBtcText" class="mono">Sincronizando BTCUSDT...</span>
+          </div>
+          <span id="chartBtcBadge" class="badge">NEUTRAL</span>
+        </div>
+
         <div class="card">
           <div class="ticker-hero">
             <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -1085,6 +1124,7 @@
               <button class="tf-btn active" data-tf="15m">15m</button>
             </div>
             <div class="ema-toggles" id="emaToggles">
+              <button id="btnToggleSmcOverlay" class="ema-btn smc-toggle-btn on" title="Mostrar Order Blocks, FVGs, EQH/EQL y BOS/CHoCH">SMC</button>
               <button class="ema-btn on" data-ema="7" style="color:#38BDF8">E7</button>
               <button class="ema-btn on" data-ema="20" style="color:#2DD4BF">E20</button>
               <button class="ema-btn on" data-ema="55" style="color:#F0B90B">E55</button>
@@ -1098,9 +1138,10 @@
             <div id="chartTooltip" class="chart-tooltip"></div>
           </div>
           <div id="tfMetricsBar" class="mono text-dim" style="font-size:10.5px;margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;"></div>
+          <div id="smcSummaryStrip" class="smc-summary-strip"></div>
 
           <div class="chart-cta-grid">
-            <button id="btnChartLocal" class="btn btn-green">⚡ SMC Local</button>
+            <button id="btnChartLocal" class="btn btn-green">⚡ SMC Local Pro</button>
             <button id="btnChartGemini" class="btn btn-gold">✨ SMC Gemini IA</button>
           </div>
         </div>
@@ -1113,7 +1154,15 @@
           <button id="segUpload" class="seg-btn">📸 Subir Capturas</button>
         </div>
 
-        <!-- Upload Screenshots Card (shown only in Upload mode) -->
+        <div id="analysisBtcStrip" class="btc-strip">
+          <div class="btc-strip-left">
+            <strong class="text-gold">₿ Filtro Macro BTC:</strong>
+            <span id="analysisBtcText" class="mono">Sincronizando...</span>
+          </div>
+          <span id="analysisBtcBadge" class="badge">NEUTRAL</span>
+        </div>
+
+        <!-- Upload Screenshots Card -->
         <div id="uploadCard" class="card hidden">
           <div class="card-header">
             <div class="card-title">Capturas Multi-Temporalidad</div>
@@ -1175,7 +1224,7 @@
           </div>
 
           <div class="action-grid">
-            <button id="btnAnalyzeLocal" class="btn btn-green btn-lg">⚡ Motor Local SMC (Sin API)</button>
+            <button id="btnAnalyzeLocal" class="btn btn-green btn-lg">⚡ Motor Local SMC Pro (Sin API)</button>
             <button id="btnAnalyzeGemini" class="btn btn-gold btn-lg">✨ Analizar con IA Gemini</button>
           </div>
 
@@ -1193,11 +1242,11 @@
           </div>
         </div>
 
-        <!-- Empty State before first analysis -->
+        <!-- Empty State -->
         <div id="analysisEmpty" class="card empty-state">
           <div style="font-size:28px;margin-bottom:6px">🧭</div>
-          <strong style="color:var(--text-main);display:block;margin-bottom:4px">Listo para analizar estructura SMC</strong>
-          <p style="font-size:12.5px">Elige una moneda en <strong>Mercado</strong> o toca <strong>Motor Local SMC</strong> / <strong>IA Gemini</strong> arriba para generar tu plan Top-Down con niveles de entrada, SL y TP.</p>
+          <strong style="color:var(--text-main);display:block;margin-bottom:4px">Motor Institucional SMC v1.2 listo</strong>
+          <p style="font-size:12.5px">Detecta swings reales, <strong>BOS / CHoCH</strong>, <strong>Order Blocks sin mitigar</strong>, piscinas <strong>EQH / EQL</strong>, barridos de liquidez y correlación con <strong>BTCUSDT</strong>.</p>
         </div>
 
         <!-- Results Dashboard -->
@@ -1214,30 +1263,34 @@
               <button id="btnCopyPlan" class="btn btn-gold-outline" style="padding:6px 10px;font-size:11.5px">📋 Copiar</button>
             </div>
             <p id="resSummary" class="selectable" style="font-size:13px;color:#E2E8F0;margin-bottom:10px;"></p>
-            <div id="resBadges" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+            <div id="resBadges" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+            <div id="resBtcBox" class="sub-card" style="margin-bottom:12px;border-color:rgba(240,185,11,0.35);">
+              <h4 style="color:var(--gold)">₿ Contexto &amp; Filtro Macro BTC <span id="resBtcVerdictBadge" class="badge badge-gold">--</span></h4>
+              <p id="resBtcVerdictText" style="margin-bottom:0"></p>
+            </div>
 
-            <h3 style="font-size:13.5px;margin:12px 0 7px;color:var(--gold)">1. Análisis Top-Down (1D · 4H · 1H)</h3>
+            <h3 style="font-size:13.5px;margin:12px 0 7px;color:var(--gold)">1. Estructura Top-Down (1D · 4H · 1H)</h3>
             <div id="resTopDown" class="tf-analysis-grid"></div>
 
-            <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">2. Huellas Institucionales &amp; Liquidez</h3>
+            <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">2. Order Blocks, Huellas &amp; Liquidez (EQH / EQL)</h3>
             <div class="movers-grid" style="margin-bottom:0">
               <div class="sub-card">
-                <h4>Huellas Institucionales</h4>
+                <h4>Huellas Institucionales &amp; Order Blocks</h4>
                 <ul id="resFootprints"></ul>
               </div>
               <div class="sub-card">
-                <h4>Piscinas de Liquidez (BSL / SSL)</h4>
+                <h4>Piscinas de Liquidez (BSL / EQH / SSL / EQL)</h4>
                 <ul id="resLiquidity"></ul>
               </div>
             </div>
 
-            <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">3. Lectura 15m &amp; Posible Rebote</h3>
+            <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">3. Lectura 15m, Inducement &amp; Posible Rebote</h3>
             <div class="sub-card">
               <p id="resReading15m"></p>
               <p id="resRebound" style="margin-top:6px;color:var(--gold)"></p>
             </div>
 
-            <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">4. Plan de Entradas 15m (Riesgo Dinámico)</h3>
+            <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">4. Plan de Entradas 15m (SL Estructural + TP en Liquidez)</h3>
             <div id="resScenarios" class="scenarios-grid"></div>
 
             <h3 style="font-size:13.5px;margin:14px 0 7px;color:var(--gold)">5. Reglas de Invalidación y Gestión</h3>
@@ -1257,7 +1310,7 @@
             <span id="apiSavedBadge" class="badge">Sin clave</span>
           </div>
           <p class="text-dim" style="font-size:12px;margin-bottom:10px">
-            Se guarda solo en tu teléfono. Compatible con claves <code>AQ.</code> y <code>AIza...</code>.
+            Se guarda solo en tu teléfono. Compatible con claves <code>AQ.</code> y <code>AIza...</code>. En modo <strong>En Vivo</strong> ahora recibe estructura completa (Swings, BOS/CHoCH, OBs, FVGs, EQH/EQL, velas 15m y filtro BTC).
           </p>
           <div class="field" style="margin-bottom:9px">
             <label for="inputApiKey">API Key</label>
@@ -1269,9 +1322,9 @@
           <div class="field" style="margin-bottom:9px">
             <label for="selectModel">Modelo Gemini</label>
             <select id="selectModel" class="select-box">
-              <option value="gemini-3-flash-preview">gemini-3-flash-preview (Recomendado)</option>
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview (Rápido — Recomendado)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Máxima profundidad SMC)</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
               <option value="gemini-2.0-flash">gemini-2.0-flash</option>
             </select>
           </div>
@@ -1291,7 +1344,7 @@
           <div class="setting-row">
             <div class="setting-info">
               <strong>Auto-analizar SMC al elegir par</strong>
-              <span>Ejecuta el motor local automáticamente al tocar una moneda</span>
+              <span>Ejecuta el motor institucional local al tocar una moneda</span>
             </div>
             <label class="toggle">
               <input type="checkbox" id="chkAutoAnalyze" />
@@ -1311,7 +1364,7 @@
           <div class="setting-row">
             <div class="setting-info">
               <strong>Versión instalada</strong>
-              <span>SMC Top-Down Analyzer v1.1.1 Top-Nav UI</span>
+              <span>SMC Top-Down Analyzer v1.2 Institutional Engine</span>
             </div>
             <button id="btnForceReload" class="btn" style="padding:6px 10px;font-size:11.5px">Buscar actualización</button>
           </div>
@@ -1350,8 +1403,8 @@
     };
 
     const state = {
-      activeTab: 'market', // 'market' | 'chart' | 'analysis' | 'settings'
-      analysisMode: 'live', // 'live' | 'upload'
+      activeTab: 'market',
+      analysisMode: 'live',
       marketSource: 'futures',
       allCoins: [],
       precisionMap: {},
@@ -1361,10 +1414,12 @@
       activeSymbol: localStorage.getItem(LS.SYMBOL) || 'THETAUSDT',
       activeTf: '15m',
       candles: { '1d': [], '4h': [], '1h': [], '15m': [] },
+      btcContext: { price: null, pct24h: null, h4: null, h1: null, updatedAt: 0 },
       fundingRate: null,
       lastPrice: null,
       ticker24h: null,
       emaVisible: { 7: true, 20: true, 55: true, 100: true, 200: true },
+      smcOverlayVisible: true,
       autoRefresh: true,
       refreshMs: parseInt(localStorage.getItem(LS.INTERVAL) || '5000', 10),
       nextTickSec: 5,
@@ -1428,9 +1483,9 @@
     // ==================== NATIVE NAVIGATION ====================
     const TAB_META = {
       market: { title: 'Mercado Futures', sub: 'Escáner en vivo · Top Ganadoras y Perdedoras' },
-      chart: { title: () => state.activeSymbol, sub: () => `Gráfico interactivo · ${state.activeTf.toUpperCase()} + EMAs + RSI` },
-      analysis: { title: 'Análisis SMC', sub: 'Plan Top-Down · Motor Local & Gemini IA' },
-      settings: { title: 'Ajustes & Historial', sub: 'API Key, preferencias y análisis guardados' }
+      chart: { title: () => state.activeSymbol, sub: () => `Gráfico SMC · ${state.activeTf.toUpperCase()} · OB · FVG · BOS/CHoCH` },
+      analysis: { title: 'Análisis SMC Pro', sub: 'Swings · BOS/CHoCH · Order Blocks · EQH/EQL · Filtro BTC' },
+      settings: { title: 'Ajustes & Historial', sub: 'API Key, modelo Gemini y análisis guardados' }
     };
 
     function updateTopBar() {
@@ -1469,7 +1524,6 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.nav));
     });
 
-    // Block accidental pinch-zoom / context menu on UI chrome
     document.addEventListener('contextmenu', (e) => {
       if (!e.target.closest('input, textarea, .selectable')) e.preventDefault();
     });
@@ -1547,7 +1601,7 @@
       setTimeout(() => window.location.reload(), 450);
     });
 
-    // ==================== TECHNICAL INDICATORS ====================
+    // ==================== INSTITUTIONAL SMC TECHNICAL ENGINE ====================
     function calcEMA(closes, period) {
       if (!closes.length) return [];
       const k = 2 / (period + 1);
@@ -1586,8 +1640,243 @@
       return out;
     }
 
+    function calcATR(klines, period = 14) {
+      if (!klines || klines.length < period + 1) return 0;
+      let sum = 0;
+      const start = Math.max(1, klines.length - period);
+      for (let i = start; i < klines.length; i++) {
+        const cur = klines[i], prev = klines[i - 1];
+        const tr = Math.max(cur.h - cur.l, Math.abs(cur.h - prev.c), Math.abs(cur.l - prev.c));
+        sum += tr;
+      }
+      return sum / (klines.length - start) || (klines[klines.length - 1].c * 0.005);
+    }
+
+    function detectSwings(klines, lookback = 3) {
+      const highs = [];
+      const lows = [];
+      const n = klines.length;
+      for (let i = lookback; i < n - lookback; i++) {
+        const h = klines[i].h;
+        const l = klines[i].l;
+        let isSH = true, isSL = true;
+        for (let j = i - lookback; j <= i + lookback; j++) {
+          if (j === i) continue;
+          if (klines[j].h >= h) isSH = false;
+          if (klines[j].l <= l) isSL = false;
+        }
+        if (isSH) highs.push({ idx: i, price: h, time: klines[i].t });
+        if (isSL) lows.push({ idx: i, price: l, time: klines[i].t });
+      }
+      return { highs, lows };
+    }
+
+    function detectStructureEvents(klines, swings) {
+      // Combine swings chronologically to track real BOS & CHoCH on candle closes
+      let trend = null; // 'ALCISTA' | 'BAJISTA'
+      let activeSH = null;
+      let activeSL = null;
+      let shPtr = 0, slPtr = 0;
+      const events = [];
+
+      // Seed initial swings
+      for (let i = 0; i < klines.length; i++) {
+        while (shPtr < swings.highs.length && swings.highs[shPtr].idx <= i - 3) {
+          activeSH = swings.highs[shPtr++];
+        }
+        while (slPtr < swings.lows.length && swings.lows[slPtr].idx <= i - 3) {
+          activeSL = swings.lows[slPtr++];
+        }
+        const c = klines[i].c;
+        if (activeSH && c > activeSH.price) {
+          const type = trend === 'BAJISTA' ? 'CHoCH' : 'BOS';
+          events.push({ type, dir: 'ALCISTA', level: activeSH.price, swingIdx: activeSH.idx, breakIdx: i, time: klines[i].t });
+          trend = 'ALCISTA';
+          activeSH = null;
+        } else if (activeSL && c < activeSL.price) {
+          const type = trend === 'ALCISTA' ? 'CHoCH' : 'BOS';
+          events.push({ type, dir: 'BAJISTA', level: activeSL.price, swingIdx: activeSL.idx, breakIdx: i, time: klines[i].t });
+          trend = 'BAJISTA';
+          activeSL = null;
+        }
+      }
+
+      const lastEvent = events.length ? events[events.length - 1] : null;
+      const lastBOS = [...events].reverse().find(e => e.type === 'BOS') || null;
+      const lastCHoCH = [...events].reverse().find(e => e.type === 'CHoCH') || null;
+
+      // Classify HH/HL vs LH/LL from last 3 swing highs and lows
+      const rH = swings.highs.slice(-3);
+      const rL = swings.lows.slice(-3);
+      let seqLabel = 'Rango / Transición';
+      if (rH.length >= 2 && rL.length >= 2) {
+        const hh = rH[rH.length - 1].price > rH[rH.length - 2].price;
+        const hl = rL[rL.length - 1].price > rL[rL.length - 2].price;
+        const lh = rH[rH.length - 1].price < rH[rH.length - 2].price;
+        const ll = rL[rL.length - 1].price < rL[rL.length - 2].price;
+        if (hh && hl) seqLabel = 'HH + HL (Alcista)';
+        else if (lh && ll) seqLabel = 'LH + LL (Bajista)';
+        else if (lh && hl) seqLabel = 'Compresión (Triángulo)';
+        else if (hh && ll) seqLabel = 'Expansión / Volátil';
+      }
+
+      return { trend, seqLabel, events: events.slice(-6), lastEvent, lastBOS, lastCHoCH };
+    }
+
+    function detectOrderBlocks(klines, atr, structEvents) {
+      const n = klines.length;
+      const currentPrice = klines[n - 1].c;
+      const bullOBs = [];
+      const bearOBs = [];
+      const startScan = Math.max(4, n - 90);
+
+      for (let i = startScan; i < n - 2; i++) {
+        const c = klines[i];
+        const next1 = klines[i + 1];
+        const next2 = klines[i + 2];
+        const dispUp = (next1.c - next1.o) > atr * 0.9 || (next2.c - c.h) > atr * 1.35;
+        const dispDn = (next1.o - next1.c) > atr * 0.9 || (c.l - next2.c) > atr * 1.35;
+        const hasBullFvg = next2.l > c.h;
+        const hasBearFvg = next2.h < c.l;
+
+        // Bullish OB: last bearish candle before strong up displacement
+        if (c.c < c.o && (dispUp || hasBullFvg) && next1.c > c.h) {
+          let invalidated = false;
+          let touched = false;
+          for (let j = i + 2; j < n; j++) {
+            if (klines[j].c < c.l) { invalidated = true; break; }
+            if (klines[j].l <= c.h) touched = true;
+          }
+          if (!invalidated && c.h <= currentPrice * 1.01) {
+            const hasBos = structEvents.some(e => e.dir === 'ALCISTA' && e.breakIdx >= i && e.breakIdx <= i + 12);
+            bullOBs.push({
+              idx: i, low: c.l, high: c.h, mid: (c.l + c.h) / 2,
+              mitigated: touched, hasFvg: hasBullFvg, hasBos,
+              score: (touched ? 1 : 3) + (hasBullFvg ? 2 : 0) + (hasBos ? 2 : 0)
+            });
+          }
+        }
+
+        // Bearish OB: last bullish candle before strong down displacement
+        if (c.c > c.o && (dispDn || hasBearFvg) && next1.c < c.l) {
+          let invalidated = false;
+          let touched = false;
+          for (let j = i + 2; j < n; j++) {
+            if (klines[j].c > c.h) { invalidated = true; break; }
+            if (klines[j].h >= c.l) touched = true;
+          }
+          if (!invalidated && c.l >= currentPrice * 0.99) {
+            const hasBos = structEvents.some(e => e.dir === 'BAJISTA' && e.breakIdx >= i && e.breakIdx <= i + 12);
+            bearOBs.push({
+              idx: i, low: c.l, high: c.h, mid: (c.l + c.h) / 2,
+              mitigated: touched, hasFvg: hasBearFvg, hasBos,
+              score: (touched ? 1 : 3) + (hasBearFvg ? 2 : 0) + (hasBos ? 2 : 0)
+            });
+          }
+        }
+      }
+
+      // Rank by unmitigated + FVG/BOS confluence + proximity to price
+      const pickBest = (arr) => {
+        if (!arr.length) return null;
+        return arr.sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return Math.abs(a.mid - currentPrice) - Math.abs(b.mid - currentPrice);
+        })[0];
+      };
+
+      return {
+        bullOB: pickBest(bullOBs),
+        bearOB: pickBest(bearOBs),
+        bullCount: bullOBs.length,
+        bearCount: bearOBs.length
+      };
+    }
+
+    function detectUnmitigatedFVGs(klines) {
+      const n = klines.length;
+      let bullFVG = null, bearFVG = null;
+      for (let i = n - 2; i >= Math.max(2, n - 55); i--) {
+        const c0 = klines[i - 2], c2 = klines[i];
+        if (!bullFVG && c2.l > c0.h) {
+          let filled = false;
+          for (let j = i + 1; j < n; j++) {
+            if (klines[j].l <= c0.h) { filled = true; break; }
+          }
+          if (!filled) bullFVG = { idx: i - 1, low: c0.h, high: c2.l, mid: (c0.h + c2.l) / 2 };
+        }
+        if (!bearFVG && c2.h < c0.l) {
+          let filled = false;
+          for (let j = i + 1; j < n; j++) {
+            if (klines[j].h >= c0.l) { filled = true; break; }
+          }
+          if (!filled) bearFVG = { idx: i - 1, low: c2.h, high: c0.l, mid: (c2.h + c0.l) / 2 };
+        }
+        if (bullFVG && bearFVG) break;
+      }
+      return { bullFVG, bearFVG };
+    }
+
+    function detectEqualLiquidity(swings, currentPrice, atr) {
+      const tol = Math.max(currentPrice * 0.0028, atr * 0.35);
+      const findCluster = (points, isHigh) => {
+        const recent = points.slice(-10);
+        let best = null;
+        for (let i = 0; i < recent.length; i++) {
+          const base = recent[i];
+          const matches = [base];
+          for (let j = i + 1; j < recent.length; j++) {
+            if (Math.abs(recent[j].price - base.price) <= tol) matches.push(recent[j]);
+          }
+          if (matches.length >= 2) {
+            const avg = matches.reduce((s, p) => s + p.price, 0) / matches.length;
+            const validSide = isHigh ? avg > currentPrice * 0.998 : avg < currentPrice * 1.002;
+            if (validSide && (!best || matches.length > best.touches || Math.abs(avg - currentPrice) < Math.abs(best.price - currentPrice))) {
+              best = { price: avg, touches: matches.length, lastIdx: matches[matches.length - 1].idx };
+            }
+          }
+        }
+        return best;
+      };
+      return {
+        eqh: findCluster(swings.highs, true),
+        eql: findCluster(swings.lows, false)
+      };
+    }
+
+    function detectLiquiditySweeps(klines, swings) {
+      const n = klines.length;
+      const vols = klines.map(k => k.v);
+      const avgVol = vols.slice(-30).reduce((a, b) => a + b, 0) / Math.min(30, vols.length) || 1;
+      let lastBullSweep = null; // swept SSL below swing low & rejected up (absorption)
+      let lastBearSweep = null; // swept BSL above swing high & rejected down (inducement)
+
+      for (let i = n - 1; i >= Math.max(10, n - 35); i--) {
+        const k = klines[i];
+        const rng = Math.max(k.h - k.l, 1e-9);
+        const upperWickPct = (k.h - Math.max(k.o, k.c)) / rng;
+        const lowerWickPct = (Math.min(k.o, k.c) - k.l) / rng;
+        const volX = k.v / avgVol;
+
+        if (!lastBearSweep && upperWickPct >= 0.42) {
+          const swept = swings.highs.filter(s => s.idx < i - 1 && s.idx > i - 45).find(s => k.h > s.price && k.c < s.price);
+          if (swept) {
+            lastBearSweep = { idx: i, wickPrice: k.h, sweptLevel: swept.price, volX, upperWickPct };
+          }
+        }
+        if (!lastBullSweep && lowerWickPct >= 0.42) {
+          const swept = swings.lows.filter(s => s.idx < i - 1 && s.idx > i - 45).find(s => k.l < s.price && k.c > s.price);
+          if (swept) {
+            lastBullSweep = { idx: i, wickPrice: k.l, sweptLevel: swept.price, volX, lowerWickPct };
+          }
+        }
+        if (lastBullSweep && lastBearSweep) break;
+      }
+      return { lastBullSweep, lastBearSweep };
+    }
+
     function analyzeTimeframeData(klines) {
-      if (!klines || klines.length < 30) return null;
+      if (!klines || klines.length < 35) return null;
       const closes = klines.map(k => k.c);
       const vols = klines.map(k => k.v);
       const last = klines[klines.length - 1];
@@ -1600,46 +1889,73 @@
       const r6 = calcRSI(closes, 6);
       const r14 = calcRSI(closes, 14);
       const r24 = calcRSI(closes, 24);
+      const atr = calcATR(klines, 14);
 
       const idx = closes.length - 1;
-      const recent = klines.slice(-40);
-      const swingHigh = Math.max(...recent.map(k => k.h));
-      const swingLow = Math.min(...recent.map(k => k.l));
+      const swings = detectSwings(klines, 3);
+      const structure = detectStructureEvents(klines, swings);
+      const orderBlocks = detectOrderBlocks(klines, atr, structure.events);
+      const fvgs = detectUnmitigatedFVGs(klines);
+      const eqLiq = detectEqualLiquidity(swings, last.c, atr);
+      const sweeps = detectLiquiditySweeps(klines, swings);
+
+      // True structural dealing range (from last confirmed swings, fallback 40 candles)
+      const recent = klines.slice(-45);
+      const recentSHs = swings.highs.slice(-4);
+      const recentSLs = swings.lows.slice(-4);
+      const swingHigh = recentSHs.length ? Math.max(...recentSHs.map(s => s.price)) : Math.max(...recent.map(k => k.h));
+      const swingLow = recentSLs.length ? Math.min(...recentSLs.map(s => s.price)) : Math.min(...recent.map(k => k.l));
+      const rangeSpan = Math.max(swingHigh - swingLow, atr * 2);
       const eq = (swingHigh + swingLow) / 2;
-      const rangePos = swingHigh > swingLow ? ((last.c - swingLow) / (swingHigh - swingLow)) * 100 : 50;
+      const rangePos = ((last.c - swingLow) / rangeSpan) * 100;
+      const oteBearLow = swingLow + rangeSpan * 0.618;
+      const oteBearHigh = swingLow + rangeSpan * 0.786;
+      const oteBullHigh = swingHigh - rangeSpan * 0.618;
+      const oteBullLow = swingHigh - rangeSpan * 0.786;
 
       const avgVol20 = vols.slice(-21, -1).reduce((a, b) => a + b, 0) / 20 || 1;
       const volRatio = last.v / avgVol20;
       const takerPct = last.v > 0 ? (last.tbv / last.v) * 100 : 50;
 
-      let bullFVG = null, bearFVG = null;
-      for (let i = klines.length - 2; i >= Math.max(2, klines.length - 35); i--) {
-        const c0 = klines[i - 2], c2 = klines[i];
-        if (!bullFVG && c2.l > c0.h) bullFVG = { low: c0.h, high: c2.l };
-        if (!bearFVG && c2.h < c0.l) bearFVG = { low: c2.h, high: c0.l };
-      }
-
+      // Combined structural + EMA bias
       const curE20 = e20[idx], curE55 = e55[idx], curE100 = e100[idx], curE200 = e200[idx];
+      let biasScore = 0;
+      if (structure.trend === 'ALCISTA') biasScore += 2;
+      else if (structure.trend === 'BAJISTA') biasScore -= 2;
+      if (curE20 && curE55) biasScore += (last.c > curE20 && curE20 > curE55) ? 1 : (last.c < curE20 && curE20 < curE55) ? -1 : 0;
+      if (curE200) biasScore += last.c > curE200 ? 1 : -1;
+
       let bias = 'NEUTRAL';
-      if (curE20 && curE55 && curE200) {
-        if (last.c > curE20 && curE20 > curE55 && curE55 > curE200) bias = 'ALCISTA';
-        else if (last.c < curE20 && curE20 < curE55 && curE55 < curE200) bias = 'BAJISTA';
-        else if (last.c > curE55) bias = 'ALCISTA MODERADO';
-        else if (last.c < curE55) bias = 'BAJISTA MODERADO';
-      } else if (curE20 && curE55) {
-        bias = last.c >= curE55 ? 'ALCISTA' : 'BAJISTA';
-      }
+      if (biasScore >= 3) bias = 'ALCISTA';
+      else if (biasScore <= -3) bias = 'BAJISTA';
+      else if (biasScore >= 1) bias = 'ALCISTA MODERADO';
+      else if (biasScore <= -1) bias = 'BAJISTA MODERADO';
 
       return {
-        price: last.c, open: last.o, high: last.h, low: last.l, closeTime: last.ct,
+        price: last.c, open: last.o, high: last.h, low: last.l, closeTime: last.ct, atr,
         ema7: e7[idx], ema20: curE20, ema55: curE55, ema100: curE100, ema200: curE200,
         rsi6: r6[idx], rsi14: r14[idx], rsi24: r24[idx],
         series: { e7, e20, e55, e100, e200, r14 },
-        swingHigh, swingLow, eq, rangePos, volRatio, takerPct, bullFVG, bearFVG, bias
+        swings: {
+          highs: swings.highs.slice(-6),
+          lows: swings.lows.slice(-6)
+        },
+        structure,
+        bullOB: orderBlocks.bullOB,
+        bearOB: orderBlocks.bearOB,
+        bullFVG: fvgs.bullFVG,
+        bearFVG: fvgs.bearFVG,
+        eqh: eqLiq.eqh,
+        eql: eqLiq.eql,
+        sweeps,
+        swingHigh, swingLow, eq, rangePos,
+        oteBear: { low: oteBearLow, high: oteBearHigh },
+        oteBull: { low: oteBullLow, high: oteBullHigh },
+        volRatio, takerPct, bias
       };
     }
 
-    // ==================== BINANCE PUBLIC API ====================
+    // ==================== BINANCE PUBLIC API & BTC MACRO FILTER ====================
     const API_BASES = {
       futures: 'https://fapi.binance.com/fapi/v1',
       spot: 'https://api.binance.com/api/v3'
@@ -1649,6 +1965,97 @@
       const resp = await fetch(url, { signal });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       return resp.json();
+    }
+
+    function parseKlines(raw) {
+      return raw.map(k => ({
+        t: k[0], o: parseFloat(k[1]), h: parseFloat(k[2]), l: parseFloat(k[3]), c: parseFloat(k[4]),
+        v: parseFloat(k[5]), ct: k[6], tbv: parseFloat(k[9])
+      }));
+    }
+
+    async function refreshBtcContext(force = false) {
+      const now = Date.now();
+      if (!force && state.btcContext.updatedAt && (now - state.btcContext.updatedAt) < 30000 && state.btcContext.h4) {
+        updateBtcStripUI();
+        return;
+      }
+      const base = API_BASES[state.marketSource];
+      try {
+        const [ticker, k4h, k1h] = await Promise.all([
+          fetchJson(`${base}/ticker/24hr?symbol=BTCUSDT`),
+          fetchJson(`${base}/klines?symbol=BTCUSDT&interval=4h&limit=160`),
+          fetchJson(`${base}/klines?symbol=BTCUSDT&interval=1h&limit=160`)
+        ]);
+        state.btcContext = {
+          price: parseFloat(ticker.lastPrice),
+          pct24h: parseFloat(ticker.priceChangePercent),
+          h4: analyzeTimeframeData(parseKlines(k4h)),
+          h1: analyzeTimeframeData(parseKlines(k1h)),
+          updatedAt: Date.now()
+        };
+        updateBtcStripUI();
+      } catch (e) {
+        console.warn('BTC filter fetch warning:', e.message);
+      }
+    }
+
+    function getBtcFilterSummary() {
+      const b = state.btcContext;
+      if (!b || !b.h4 || !b.h1) {
+        return {
+          status: 'SIN DATOS',
+          dir: 'NEUTRAL',
+          badgeCls: '',
+          shortLine: 'Esperando BTCUSDT...',
+          detail: 'Filtro macro de BTC aún sincronizando con Binance.'
+        };
+      }
+      const b4 = b.h4.bias;
+      const b1 = b.h1.bias;
+      const ev4 = b.h4.structure.lastEvent ? `${b.h4.structure.lastEvent.type} ${b.h4.structure.lastEvent.dir}` : 'Sin quiebre';
+      const ev1 = b.h1.structure.lastEvent ? `${b.h1.structure.lastEvent.type} ${b.h1.structure.lastEvent.dir}` : 'Sin quiebre';
+      let dir = 'NEUTRAL';
+      let badgeCls = 'badge-gold';
+      let advice = 'BTC lateral/mixto: opera solo extremos claros con confirmación 1m/5m.';
+
+      if (b4.includes('ALCISTA') && b1.includes('ALCISTA')) {
+        dir = 'ALCISTA';
+        badgeCls = 'badge-green';
+        advice = 'BTC con flujo alcista en 4H y 1H: favorece LONGS en altcoins y exige doble confirmación para SHORTS.';
+      } else if (b4.includes('BAJISTA') && b1.includes('BAJISTA')) {
+        dir = 'BAJISTA';
+        badgeCls = 'badge-red';
+        advice = 'BTC con presión bajista en 4H y 1H: favorece SHORTS en rebotes a oferta y extrema cautela con LONGS.';
+      } else if (b4.includes('BAJISTA')) {
+        dir = 'BAJISTA MOD.';
+        badgeCls = 'badge-red';
+        advice = 'BTC 4H bajista con respiro en 1H: posibles rebotes cortos, pero el riesgo macro sigue siendo a la baja.';
+      } else if (b4.includes('ALCISTA')) {
+        dir = 'ALCISTA MOD.';
+        badgeCls = 'badge-green';
+        advice = 'BTC 4H alcista en retroceso 1H: vigilar soporte de BTC antes de entrar en altcoins.';
+      }
+
+      const sign = b.pct24h >= 0 ? '+' : '';
+      return {
+        status: dir,
+        dir,
+        badgeCls,
+        shortLine: `$${b.price.toFixed(1)} (${sign}${b.pct24h.toFixed(2)}%) · 4H ${b4} · 1H ${b1}`,
+        detail: `BTCUSDT cotiza en $${b.price.toFixed(1)} (${sign}${b.pct24h.toFixed(2)}% 24h). Estructura 4H: ${b.h4.structure.seqLabel} (${ev4}), RSI(14): ${b.h4.rsi14 ? b.h4.rsi14.toFixed(1) : '--'}. 1H: ${b1} (${ev1}). ${advice}`
+      };
+    }
+
+    function updateBtcStripUI() {
+      const f = getBtcFilterSummary();
+      ['chartBtcText', 'analysisBtcText'].forEach(id => { if ($(id)) $(id).textContent = f.shortLine; });
+      ['chartBtcBadge', 'analysisBtcBadge'].forEach(id => {
+        if ($(id)) {
+          $(id).textContent = f.status;
+          $(id).className = 'badge ' + f.badgeCls;
+        }
+      });
     }
 
     async function loadMarketEcosystem() {
@@ -1793,13 +2200,6 @@
     }
 
     // ==================== KLINES & LIVE POLLING ====================
-    function parseKlines(raw) {
-      return raw.map(k => ({
-        t: k[0], o: parseFloat(k[1]), h: parseFloat(k[2]), l: parseFloat(k[3]), c: parseFloat(k[4]),
-        v: parseFloat(k[5]), ct: k[6], tbv: parseFloat(k[9])
-      }));
-    }
-
     async function fetchSymbolAllTF(symbol, fullSync = true) {
       if (state.inFlight && state.abortCtrl) state.abortCtrl.abort();
       state.inFlight = true;
@@ -1826,6 +2226,19 @@
           state.fundingRate = prem && prem.lastFundingRate !== undefined ? parseFloat(prem.lastFundingRate) * 100 : null;
         } else {
           state.fundingRate = null;
+        }
+
+        if (symbol === 'BTCUSDT' && fullSync) {
+          state.btcContext = {
+            price: parseFloat(ticker.lastPrice),
+            pct24h: parseFloat(ticker.priceChangePercent),
+            h4: analyzeTimeframeData(state.candles['4h']),
+            h1: analyzeTimeframeData(state.candles['1h']),
+            updatedAt: Date.now()
+          };
+          updateBtcStripUI();
+        } else if (fullSync) {
+          refreshBtcContext(false);
         }
 
         const newPrice = parseFloat(ticker.lastPrice);
@@ -1940,7 +2353,7 @@
       resetPolling();
     });
 
-    // ==================== NATIVE CANDLESTICK CANVAS CHART ====================
+    // ==================== INSTITUTIONAL CANDLESTICK CANVAS CHART ====================
     function drawChart() {
       const canvas = $('candleCanvas');
       const klines = state.candles[state.activeTf];
@@ -1956,7 +2369,7 @@
 
       const W = rect.width;
       const H = rect.height;
-      const padR = 62, padT = 14, padB = 18;
+      const padR = 64, padT = 14, padB = 18;
       const rsiH = 58;
       const chartH = H - padT - padB - rsiH - 12;
       const rsiTop = padT + chartH + 12;
@@ -1965,7 +2378,7 @@
       ctx.fillRect(0, 0, W, H);
 
       const analysis = analyzeTimeframeData(klines);
-      const count = Math.min(58, klines.length);
+      const count = Math.min(62, klines.length);
       const startIdx = klines.length - count;
       const visible = klines.slice(startIdx);
 
@@ -1978,6 +2391,19 @@
           `Taker:<b style="color:${analysis.takerPct >= 50 ? '#0ECB81' : '#F6465D'}">${analysis.takerPct.toFixed(0)}%</b>`
         ];
         $('tfMetricsBar').innerHTML = parts.map(p => `<span>${p}</span>`).join('');
+
+        // Institutional SMC badges under chart
+        const smcChips = [];
+        smcChips.push(`<span class="badge ${analysis.structure.trend === 'ALCISTA' ? 'badge-green' : analysis.structure.trend === 'BAJISTA' ? 'badge-red' : ''}">${escapeHtml(analysis.structure.seqLabel)}</span>`);
+        if (analysis.structure.lastEvent) {
+          const ev = analysis.structure.lastEvent;
+          smcChips.push(`<span class="badge ${ev.dir === 'ALCISTA' ? 'badge-green' : 'badge-red'}">${ev.type} ${ev.dir === 'ALCISTA' ? '↑' : '↓'} ${fmtPrice(ev.level)}</span>`);
+        }
+        if (analysis.bearOB) smcChips.push(`<span class="badge badge-red">OB- ${fmtPrice(analysis.bearOB.low)}–${fmtPrice(analysis.bearOB.high)}</span>`);
+        if (analysis.bullOB) smcChips.push(`<span class="badge badge-green">OB+ ${fmtPrice(analysis.bullOB.low)}–${fmtPrice(analysis.bullOB.high)}</span>`);
+        if (analysis.eqh) smcChips.push(`<span class="badge badge-gold">EQH ${fmtPrice(analysis.eqh.price)} (${analysis.eqh.touches}x)</span>`);
+        if (analysis.eql) smcChips.push(`<span class="badge badge-blue">EQL ${fmtPrice(analysis.eql.price)} (${analysis.eql.touches}x)</span>`);
+        $('smcSummaryStrip').innerHTML = smcChips.join('');
       }
 
       let minP = Math.min(...visible.map(k => k.l));
@@ -2004,6 +2430,7 @@
       const yOf = (p) => padT + ((maxP - p) / (maxP - minP)) * chartH;
       const stepX = plotW / count;
 
+      // Grid
       ctx.strokeStyle = 'rgba(255,255,255,0.05)';
       ctx.lineWidth = 1;
       ctx.font = '10px ui-monospace, monospace';
@@ -2015,8 +2442,70 @@
         ctx.fillText(fmtPrice(p), plotW + 4, y + 3);
       }
 
+      // SMC Institutional Zones (OBs, FVGs, EQH/EQL, BOS/CHoCH)
+      if (analysis && state.smcOverlayVisible) {
+        const drawZone = (z, fillCol, strokeCol, tag) => {
+          if (!z || z.high < minP || z.low > maxP) return;
+          const xStart = Math.max(0, (z.idx - startIdx) * stepX);
+          const y1 = Math.max(padT, yOf(z.high));
+          const y2 = Math.min(padT + chartH, yOf(z.low));
+          const h = Math.max(3, y2 - y1);
+          ctx.fillStyle = fillCol;
+          ctx.fillRect(xStart, y1, plotW - xStart, h);
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(xStart, y1, plotW - xStart, h);
+          ctx.fillStyle = strokeCol;
+          ctx.font = 'bold 8.5px ui-monospace, monospace';
+          ctx.fillText(tag, Math.max(4, xStart + 3), y1 + 9);
+        };
+
+        drawZone(analysis.bearOB, 'rgba(246, 70, 93, 0.14)', 'rgba(246, 70, 93, 0.65)', 'OB-');
+        drawZone(analysis.bullOB, 'rgba(14, 203, 129, 0.14)', 'rgba(14, 203, 129, 0.65)', 'OB+');
+        drawZone(analysis.bearFVG, 'rgba(167, 139, 250, 0.12)', 'rgba(167, 139, 250, 0.55)', 'FVG-');
+        drawZone(analysis.bullFVG, 'rgba(56, 189, 248, 0.12)', 'rgba(56, 189, 248, 0.55)', 'FVG+');
+
+        const drawLiqLine = (liq, col, label) => {
+          if (!liq || liq.price < minP || liq.price > maxP) return;
+          const y = yOf(liq.price);
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = col;
+          ctx.font = 'bold 8.5px ui-monospace, monospace';
+          ctx.fillText(label, 5, y - 3);
+          ctx.restore();
+        };
+
+        drawLiqLine(analysis.eqh, '#F0B90B', '$$ EQH (BSL)');
+        drawLiqLine(analysis.eql, '#38BDF8', '$$ EQL (SSL)');
+
+        // Latest BOS / CHoCH break line
+        const ev = analysis.structure.lastEvent;
+        if (ev && ev.level >= minP && ev.level <= maxP && ev.breakIdx >= startIdx) {
+          const x1 = Math.max(0, (ev.swingIdx - startIdx) * stepX);
+          const x2 = Math.min(plotW, (ev.breakIdx - startIdx) * stepX + stepX / 2);
+          const y = yOf(ev.level);
+          const col = ev.dir === 'ALCISTA' ? '#0ECB81' : '#F6465D';
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = col;
+          ctx.font = 'bold 9px ui-monospace, monospace';
+          ctx.fillText(ev.type, Math.min(plotW - 36, Math.max(4, (x1 + x2) / 2 - 12)), ev.dir === 'ALCISTA' ? y - 4 : y + 10);
+          ctx.restore();
+        }
+      }
+
+      // Volume
       const maxV = Math.max(...visible.map(k => k.v)) || 1;
-      const volH = chartH * 0.18;
+      const volH = chartH * 0.16;
       visible.forEach((k, i) => {
         const x = i * stepX + stepX * 0.15;
         const bw = Math.max(1.5, stepX * 0.7);
@@ -2025,6 +2514,7 @@
         ctx.fillRect(x, padT + chartH - h, bw, h);
       });
 
+      // Candles
       visible.forEach((k, i) => {
         const cx = i * stepX + stepX / 2;
         const bw = Math.max(2, stepX * 0.66);
@@ -2039,6 +2529,7 @@
         ctx.fillRect(cx - bw / 2, top, bw, Math.max(1.5, bot - top));
       });
 
+      // EMAs
       if (analysis) {
         const emaDefs = [
           { key: 7, arr: analysis.series.e7, color: '#38BDF8' },
@@ -2050,7 +2541,7 @@
         emaDefs.forEach(ed => {
           if (!state.emaVisible[ed.key]) return;
           ctx.strokeStyle = ed.color;
-          ctx.lineWidth = 1.25;
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           let started = false;
           for (let i = 0; i < count; i++) {
@@ -2064,6 +2555,7 @@
         });
       }
 
+      // Active Trade Plan Levels (ENT/SL/TP)
       overlays.forEach(o => {
         const y = yOf(o.price);
         ctx.save();
@@ -2080,6 +2572,7 @@
         ctx.restore();
       });
 
+      // Current price line
       const curY = yOf(visible[visible.length - 1].c);
       ctx.save();
       ctx.strokeStyle = 'rgba(240,185,11,0.55)';
@@ -2087,6 +2580,7 @@
       ctx.beginPath(); ctx.moveTo(0, curY); ctx.lineTo(plotW, curY); ctx.stroke();
       ctx.restore();
 
+      // RSI Sub-panel
       ctx.strokeStyle = 'rgba(255,255,255,0.12)';
       ctx.beginPath(); ctx.moveTo(0, rsiTop - 4); ctx.lineTo(W, rsiTop - 4); ctx.stroke();
 
@@ -2144,10 +2638,10 @@
       const klines = state.candles[state.activeTf];
       if (!klines || !klines.length) return;
       const rect = canvas.getBoundingClientRect();
-      const plotW = rect.width - 62;
+      const plotW = rect.width - 64;
       const x = clientX - rect.left;
       if (x < 0 || x > plotW) { state.hoverIndex = -1; drawChart(); return; }
-      const count = Math.min(58, klines.length);
+      const count = Math.min(62, klines.length);
       state.hoverIndex = Math.min(count - 1, Math.max(0, Math.floor((x / plotW) * count)));
       drawChart();
     }
@@ -2160,7 +2654,19 @@
     canvasEl.addEventListener('touchend', () => { setTimeout(() => { state.hoverIndex = -1; drawChart(); }, 1800); });
     window.addEventListener('resize', () => { if (state.activeTab === 'chart') drawChart(); });
 
-    // ==================== LOCAL SMC ENGINE ====================
+    // ==================== INSTITUTIONAL LOCAL SMC ENGINE ====================
+    function describeTfStructure(tf, a) {
+      const ev = a.structure.lastEvent ? `${a.structure.lastEvent.type} ${a.structure.lastEvent.dir.toLowerCase()} en ${fmtPrice(a.structure.lastEvent.level)}` : 'sin quiebre reciente';
+      const shSeq = a.swings.highs.slice(-3).map(s => fmtPrice(s.price)).join(' → ');
+      const slSeq = a.swings.lows.slice(-3).map(s => fmtPrice(s.price)).join(' → ');
+      const obNote = a.bearOB && a.bias.includes('BAJISTA')
+        ? `OB oferta en ${fmtPrice(a.bearOB.low)}–${fmtPrice(a.bearOB.high)}.`
+        : a.bullOB && a.bias.includes('ALCISTA')
+        ? `OB demanda en ${fmtPrice(a.bullOB.low)}–${fmtPrice(a.bullOB.high)}.`
+        : `Equilibrio 50% en ${fmtPrice(a.eq)}.`;
+      return `${a.structure.seqLabel}; último evento: ${ev}. Máximos: [${shSeq || '--'}] · Mínimos: [${slSeq || '--'}]. EMA20: ${fmtPrice(a.ema20)} · EMA55: ${fmtPrice(a.ema55)} · EMA200: ${fmtPrice(a.ema200)}. RSI(14): ${a.rsi14 ? a.rsi14.toFixed(1) : '--'}. ${obNote}`;
+    }
+
     function runLocalSMCAnalysis(goToAnalysisTab = true) {
       hideError();
       const d1 = analyzeTimeframeData(state.candles['1d']);
@@ -2176,93 +2682,189 @@
 
       const sym = state.activeSymbol;
       const p = m15.price;
+      const atr15 = Math.max(m15.atr, p * 0.0025);
       const style = $('selectEntryStyle').value;
+      const btcF = getBtcFilterSummary();
 
+      // Macro bias combining 1D/4H/1H structure + BTC filter weight
       let score = 0;
-      if (d1.bias.includes('ALCISTA')) score += 2; else if (d1.bias.includes('BAJISTA')) score -= 2;
-      if (h4.bias.includes('ALCISTA')) score += 2; else if (h4.bias.includes('BAJISTA')) score -= 2;
-      if (h1.bias.includes('ALCISTA')) score += 1; else if (h1.bias.includes('BAJISTA')) score -= 1;
+      const addW = (b, w) => { if (b.includes('ALCISTA')) score += w; else if (b.includes('BAJISTA')) score -= w; };
+      addW(d1.bias, 2.5);
+      addW(h4.bias, 2.5);
+      addW(h1.bias, 1.5);
+      if (sym !== 'BTCUSDT') {
+        if (btcF.dir.includes('ALCISTA')) score += 1;
+        else if (btcF.dir.includes('BAJISTA')) score -= 1;
+      }
 
-      const macroBias = score >= 2 ? 'ALCISTA' : (score <= -2 ? 'BAJISTA' : 'NEUTRAL');
-      const zoneLabel = m15.rangePos >= 60 ? 'Premium (Oferta)' : (m15.rangePos <= 40 ? 'Descuento (Demanda)' : 'Equilibrio (50%)');
+      const macroBias = score >= 2.5 ? 'ALCISTA' : (score <= -2.5 ? 'BAJISTA' : 'NEUTRAL');
+      const zoneLabel = m15.rangePos >= 62 ? 'Premium (Oferta)' : (m15.rangePos <= 38 ? 'Descuento (Demanda)' : 'Equilibrio (50%)');
 
-      const rng15 = Math.max(m15.swingHigh - m15.swingLow, p * 0.012);
-      const shortZoneLow = m15.bearFVG ? Math.min(m15.bearFVG.low, m15.swingHigh * 0.996) : (m15.eq + rng15 * 0.25);
-      const shortZoneHigh = Math.max(shortZoneLow * 1.003, m15.swingHigh * 0.998);
-      const shortEntry = (shortZoneLow + shortZoneHigh) / 2;
-      const shortSL = Math.max(m15.swingHigh, shortEntry) * 1.006;
-      const shortRisk = Math.max(shortSL - shortEntry, p * 0.005);
+      // SHORT SETUP anchored to real Bearish OB / Bearish FVG / OTE Premium
+      const shortPoiSrc = m15.bearOB
+        ? { low: m15.bearOB.low, high: m15.bearOB.high, tag: m15.bearOB.mitigated ? 'OB Bajista mitigado' : 'OB Bajista sin mitigar' }
+        : m15.bearFVG
+        ? { low: m15.bearFVG.low, high: m15.bearFVG.high, tag: 'FVG Bajista 15m' }
+        : { low: m15.oteBear.low, high: m15.oteBear.high, tag: 'Zona OTE Premium (61.8%–78.6%)' };
 
-      const longZoneHigh = m15.bullFVG ? Math.max(m15.bullFVG.high, m15.swingLow * 1.004) : (m15.eq - rng15 * 0.25);
-      const longZoneLow = Math.min(longZoneHigh * 0.997, m15.swingLow * 1.002);
-      const longEntry = (longZoneLow + longZoneHigh) / 2;
-      const longSL = Math.min(m15.swingLow, longEntry) * 0.994;
-      const longRisk = Math.max(longEntry - longSL, p * 0.005);
+      const shortEntry = (shortPoiSrc.low + shortPoiSrc.high) / 2;
+      const shortProtHigh = Math.max(shortPoiSrc.high, m15.eqh ? m15.eqh.price : shortPoiSrc.high, m15.swingHigh * 0.999);
+      const shortSL = shortProtHigh + atr15 * 0.45;
+      const shortRisk = Math.max(shortSL - shortEntry, atr15 * 0.8);
+
+      // Structural liquidity targets for SHORT
+      const shortTP1 = Math.min(shortEntry - shortRisk * 1.35, m15.eq < shortEntry ? m15.eq : shortEntry - shortRisk * 1.4);
+      const shortLiq2 = m15.eql && m15.eql.price < shortTP1 ? m15.eql.price : (m15.swingLow < shortTP1 ? m15.swingLow : shortEntry - shortRisk * 2.3);
+      const shortTP2 = Math.min(shortTP1 - atr15 * 0.4, shortLiq2);
+      const shortLiq3 = h1.eql && h1.eql.price < shortTP2 ? h1.eql.price : (h1.swingLow < shortTP2 ? h1.swingLow : shortEntry - shortRisk * 3.3);
+      const shortTP3 = Math.min(shortTP2 - atr15 * 0.5, shortLiq3);
+
+      // LONG SETUP anchored to real Bullish OB / Bullish FVG / OTE Discount
+      const longPoiSrc = m15.bullOB
+        ? { low: m15.bullOB.low, high: m15.bullOB.high, tag: m15.bullOB.mitigated ? 'OB Alcista mitigado' : 'OB Alcista sin mitigar' }
+        : m15.bullFVG
+        ? { low: m15.bullFVG.low, high: m15.bullFVG.high, tag: 'FVG Alcista 15m' }
+        : { low: m15.oteBull.low, high: m15.oteBull.high, tag: 'Zona OTE Descuento (61.8%–78.6%)' };
+
+      const longEntry = (longPoiSrc.low + longPoiSrc.high) / 2;
+      const longProtLow = Math.min(longPoiSrc.low, m15.eql ? m15.eql.price : longPoiSrc.low, m15.swingLow * 1.001);
+      const longSL = Math.max(longProtLow - atr15 * 0.45, longEntry * 0.92);
+      const longRisk = Math.max(longEntry - longSL, atr15 * 0.8);
+
+      // Structural liquidity targets for LONG
+      const longTP1 = Math.max(longEntry + longRisk * 1.35, m15.eq > longEntry ? m15.eq : longEntry + longRisk * 1.4);
+      const longLiq2 = m15.eqh && m15.eqh.price > longTP1 ? m15.eqh.price : (m15.swingHigh > longTP1 ? m15.swingHigh : longEntry + longRisk * 2.3);
+      const longTP2 = Math.max(longTP1 + atr15 * 0.4, longLiq2);
+      const longLiq3 = h1.eqh && h1.eqh.price > longTP2 ? h1.eqh.price : (h1.swingHigh > longTP2 ? h1.swingHigh : longEntry + longRisk * 3.3);
+      const longTP3 = Math.max(longTP2 + atr15 * 0.5, longLiq3);
 
       const shortScenario = {
-        label: macroBias === 'BAJISTA' ? 'Escenario A: SHORT (Principal — Pro-tendencia)' : 'Escenario B: SHORT (Alternativo — Oferta BSL)',
+        label: macroBias === 'BAJISTA' ? 'Escenario A: SHORT (Principal — Pro-tendencia)' : 'Escenario B: SHORT (Alternativo — Oferta / Barrido BSL)',
         side: 'SHORT',
-        poi: `${fmtPrice(shortZoneLow)} – ${fmtPrice(shortZoneHigh)}`,
+        poi: `${fmtPrice(shortPoiSrc.low)} – ${fmtPrice(shortPoiSrc.high)} (${shortPoiSrc.tag})`,
         entryPrice: shortEntry,
         entryNote: style,
         sl: shortSL,
-        tp1: shortEntry - shortRisk * 1.5,
-        tp2: Math.min(m15.swingLow, shortEntry - shortRisk * 2.5),
-        tp3: Math.min(h1.swingLow, shortEntry - shortRisk * 3.4)
+        tp1: shortTP1,
+        tp2: shortTP2,
+        tp3: shortTP3
       };
 
       const longScenario = {
         label: macroBias === 'ALCISTA' ? 'Escenario A: LONG (Principal — Pro-tendencia)' : 'Escenario B: LONG (Alternativo — Rebote SSL)',
         side: 'LONG',
-        poi: `${fmtPrice(longZoneLow)} – ${fmtPrice(longZoneHigh)}`,
+        poi: `${fmtPrice(longPoiSrc.low)} – ${fmtPrice(longPoiSrc.high)} (${longPoiSrc.tag})`,
         entryPrice: longEntry,
         entryNote: style,
         sl: longSL,
-        tp1: longEntry + longRisk * 1.5,
-        tp2: Math.max(m15.swingHigh, longEntry + longRisk * 2.5),
-        tp3: Math.max(h1.swingHigh, longEntry + longRisk * 3.4)
+        tp1: longTP1,
+        tp2: longTP2,
+        tp3: longTP3
       };
+
+      // Build rich institutional footprints
+      const footprints = [];
+      if (m15.bearOB) footprints.push(`OB Bajista 15m (${m15.bearOB.mitigated ? 'mitigado' : 'sin mitigar'}${m15.bearOB.hasFvg ? ' + FVG' : ''}${m15.bearOB.hasBos ? ' + BOS' : ''}): ${fmtPrice(m15.bearOB.low)} – ${fmtPrice(m15.bearOB.high)}.`);
+      if (m15.bullOB) footprints.push(`OB Alcista 15m (${m15.bullOB.mitigated ? 'mitigado' : 'sin mitigar'}${m15.bullOB.hasFvg ? ' + FVG' : ''}${m15.bullOB.hasBos ? ' + BOS' : ''}): ${fmtPrice(m15.bullOB.low)} – ${fmtPrice(m15.bullOB.high)}.`);
+      if (h4.bearOB) footprints.push(`OB Oferta HTF (4H): ${fmtPrice(h4.bearOB.low)} – ${fmtPrice(h4.bearOB.high)}.`);
+      if (h4.bullOB) footprints.push(`OB Demanda HTF (4H): ${fmtPrice(h4.bullOB.low)} – ${fmtPrice(h4.bullOB.high)}.`);
+      if (m15.sweeps.lastBullSweep) footprints.push(`Absorción institucional en 15m: barrido de SSL bajo ${fmtPrice(m15.sweeps.lastBullSweep.sweptLevel)} hasta ${fmtPrice(m15.sweeps.lastBullSweep.wickPrice)} con rechazo y vol ${m15.sweeps.lastBullSweep.volX.toFixed(1)}x.`);
+      if (m15.sweeps.lastBearSweep) footprints.push(`Inducement / Barrido BSL en 15m: mecha sobre ${fmtPrice(m15.sweeps.lastBearSweep.sweptLevel)} hasta ${fmtPrice(m15.sweeps.lastBearSweep.wickPrice)} con rechazo bajista (vol ${m15.sweeps.lastBearSweep.volX.toFixed(1)}x).`);
+      if (m15.bearFVG) footprints.push(`FVG bajista activo (sin llenar) en 15m: ${fmtPrice(m15.bearFVG.low)} – ${fmtPrice(m15.bearFVG.high)}.`);
+      if (m15.bullFVG) footprints.push(`FVG alcista activo (sin llenar) en 15m: ${fmtPrice(m15.bullFVG.low)} – ${fmtPrice(m15.bullFVG.high)}.`);
+      if (!footprints.length) footprints.push(`Flujo 15m: Taker Buy ${m15.takerPct.toFixed(1)}% · Volumen ${m15.volRatio.toFixed(2)}x respecto a media de 20 velas.`);
+
+      const liquidity = [
+        m15.eqh
+          ? `EQH (Equal Highs 15m — ${m15.eqh.touches} toques): liquidez BSL concentrada en ${fmtPrice(m15.eqh.price)} (imán para barrido).`
+          : `BSL (Liquidez arriba): Sobre swing 15m en ${fmtPrice(m15.swingHigh)} y 1H en ${fmtPrice(h1.swingHigh)}.`,
+        m15.eql
+          ? `EQL (Equal Lows 15m — ${m15.eql.touches} toques): liquidez SSL concentrada en ${fmtPrice(m15.eql.price)} (objetivo institucional).`
+          : `SSL (Liquidez abajo): Bajo swing 15m en ${fmtPrice(m15.swingLow)} y 1H en ${fmtPrice(h1.swingLow)}.`,
+        h1.eqh ? `EQH HTF (1H): ${fmtPrice(h1.eqh.price)} (${h1.eqh.touches} toques).` : (h1.eql ? `EQL HTF (1H): ${fmtPrice(h1.eql.price)} (${h1.eql.touches} toques).` : `Equilibrio 50% del Dealing Range 15m: ${fmtPrice(m15.eq)} — evitar entradas en medio del rango.`)
+      ];
+
+      const lastEv15 = m15.structure.lastEvent
+        ? `${m15.structure.lastEvent.type} ${m15.structure.lastEvent.dir} en ${fmtPrice(m15.structure.lastEvent.level)}`
+        : 'consolidación interna sin ruptura nueva';
 
       const result = {
         symbol: sym,
-        source: 'Motor Local SMC',
+        source: 'Motor Institucional SMC v1.2',
         timestamp: new Date().toLocaleString(),
         price: p,
         bias: macroBias,
         zone: zoneLabel,
-        summary: `${sym} mantiene estructura macro ${macroBias.toLowerCase()} (1D: ${d1.bias}, 4H: ${h4.bias}). Cotiza en ${fmtPrice(p)} dentro de zona ${zoneLabel} (${m15.rangePos.toFixed(0)}% del rango 15m ${fmtPrice(m15.swingLow)} – ${fmtPrice(m15.swingHigh)}). Espera mitigación en POI tras barrido de liquidez.`,
+        btcVerdict: btcF.status,
+        btcDetail: btcF.detail,
+        summary: `${sym} presenta estructura macro ${macroBias.toLowerCase()} (1D: ${d1.structure.seqLabel}, 4H: ${h4.structure.seqLabel}). En ${fmtPrice(p)} cotiza en zona ${zoneLabel} (${m15.rangePos.toFixed(0)}% del rango 15m ${fmtPrice(m15.swingLow)} – ${fmtPrice(m15.swingHigh)}). Último evento en 15m: ${lastEv15}. Filtro BTC: ${btcF.status}.`,
         topDown: [
-          { tf: '1D', bias: d1.bias, text: `EMA20: ${fmtPrice(d1.ema20)} · EMA55: ${fmtPrice(d1.ema55)} · EMA200: ${fmtPrice(d1.ema200)}. RSI(14): ${d1.rsi14 ? d1.rsi14.toFixed(1) : '--'}.` },
-          { tf: '4H', bias: h4.bias, text: `EMA20: ${fmtPrice(h4.ema20)} · EMA55: ${fmtPrice(h4.ema55)} · EMA100: ${fmtPrice(h4.ema100)}. Taker Buy: ${h4.takerPct.toFixed(0)}%.` },
-          { tf: '1H', bias: h1.bias, text: `EMA20: ${fmtPrice(h1.ema20)} · EMA200: ${fmtPrice(h1.ema200)}. Extremos: ${fmtPrice(h1.swingLow)} – ${fmtPrice(h1.swingHigh)}.` }
+          { tf: '1D', bias: d1.bias, text: describeTfStructure('1D', d1) },
+          { tf: '4H', bias: h4.bias, text: describeTfStructure('4H', h4) },
+          { tf: '1H', bias: h1.bias, text: describeTfStructure('1H', h1) }
         ],
-        footprints: [
-          `Flujo 15m: Taker Buy ${m15.takerPct.toFixed(1)}% · Volumen ${m15.volRatio.toFixed(2)}x respecto a media de 20 velas.`,
-          m15.bearFVG ? `FVG bajista activo en 15m: ${fmtPrice(m15.bearFVG.low)} – ${fmtPrice(m15.bearFVG.high)}.` : `Oferta principal concentrada en techo de 15m (${fmtPrice(m15.swingHigh)}).`,
-          m15.bullFVG ? `FVG alcista activo en 15m: ${fmtPrice(m15.bullFVG.low)} – ${fmtPrice(m15.bullFVG.high)}.` : `Demanda principal concentrada en piso de 15m (${fmtPrice(m15.swingLow)}).`
-        ],
-        liquidity: [
-          `BSL (Liquidez arriba): Sobre ${fmtPrice(m15.swingHigh)} (15m) y ${fmtPrice(h1.swingHigh)} (1H).`,
-          `SSL (Liquidez abajo): Bajo ${fmtPrice(m15.swingLow)} (15m) y ${fmtPrice(h1.swingLow)} (1H).`,
-          `Equilibrio 50% (15m): ${fmtPrice(m15.eq)} — zona propensa a manipulación.`
-        ],
-        reading15m: `Precio en ${fmtPrice(p)}, RSI(14) en ${m15.rsi14 ? m15.rsi14.toFixed(1) : '--'}, EMA(20) en ${fmtPrice(m15.ema20)}. Estructura interna ${m15.bias.toLowerCase()}.`,
-        rebound: `Vigilar absorción tras barrido de SSL bajo ${fmtPrice(m15.swingLow)} hacia ${fmtPrice(m15.eq)}, o rechazo sobre BSL (${fmtPrice(m15.swingHigh)}).`,
+        footprints,
+        liquidity,
+        reading15m: `Estructura 15m: ${m15.structure.seqLabel} (${lastEv15}). Precio en ${fmtPrice(p)}, RSI(14): ${m15.rsi14 ? m15.rsi14.toFixed(1) : '--'}, Taker Buy: ${m15.takerPct.toFixed(0)}%, ATR: ${fmtPrice(atr15)}.`,
+        rebound: m15.sweeps.lastBullSweep
+          ? `Ya hubo barrido de SSL en ${fmtPrice(m15.sweeps.lastBullSweep.wickPrice)}; vigilar si sostiene por encima de ${fmtPrice(m15.swingLow)} para rebote hacia ${fmtPrice(m15.eq)} o ${fmtPrice(shortEntry)}.`
+          : `Posible barrido previo (Judas Swing) sobre ${fmtPrice(m15.eqh ? m15.eqh.price : m15.swingHigh)} antes de caer, o absorción bajo ${fmtPrice(m15.eql ? m15.eql.price : m15.swingLow)} antes de rebotar.`,
         scenarios: macroBias === 'ALCISTA' ? [longScenario, shortScenario] : [shortScenario, longScenario],
         rules: [
-          `Evitar entradas en el punto de equilibrio (${fmtPrice(m15.eq)}).`,
-          `Invalidación del sesgo ${macroBias}: cierre de vela 4H rompiendo ${macroBias === 'BAJISTA' ? fmtPrice(h1.swingHigh) : fmtPrice(h1.swingLow)}.`,
-          `Proteger a Break Even al tocar TP1 y asegurar parciales (30% – 50%).`
+          `No entrar en el 50% de equilibrio (${fmtPrice(m15.eq)}): espera mitigación en el Order Block o barrido de liquidez (EQH/EQL).`,
+          `Invalidación del sesgo ${macroBias}: cierre firme de vela 4H rompiendo ${macroBias === 'BAJISTA' ? fmtPrice(h4.swingHigh) : fmtPrice(h4.swingLow)}.`,
+          sym !== 'BTCUSDT' ? `Filtro BTC (${btcF.status}): si BTC acelera en contra de tu operación, cancela órdenes límite o exige CHoCH confirmado en 1m/5m.` : `Gestiona riesgo fijo y mueve Stop Loss a Break Even al alcanzar TP1.`,
+          `Asegura parciales (30%–50%) en TP1 y protege el resto en Break Even buscando liquidez en TP2/TP3.`
         ]
       };
 
       renderAnalysis(result, true);
       if (goToAnalysisTab) switchTab('analysis', true);
       haptic(15);
-      showToast('Análisis SMC Local listo');
+      showToast('Análisis SMC Pro listo');
     }
 
-    // ==================== GEMINI IA ENGINE ====================
+    // ==================== GEMINI IA INSTITUTIONAL ENGINE ====================
+    function serializeTfForGemini(tfName, a, includeRecentCandles = false, rawKlines = null) {
+      if (!a) return null;
+      const round = (v) => (v !== null && isFinite(v)) ? Number(fmtPrice(v)) : null;
+      const obj = {
+        tf: tfName,
+        bias: a.bias,
+        structureSequence: a.structure.seqLabel,
+        lastEvent: a.structure.lastEvent ? { type: a.structure.lastEvent.type, dir: a.structure.lastEvent.dir, level: round(a.structure.lastEvent.level) } : null,
+        lastBOS: a.structure.lastBOS ? { dir: a.structure.lastBOS.dir, level: round(a.structure.lastBOS.level) } : null,
+        lastCHoCH: a.structure.lastCHoCH ? { dir: a.structure.lastCHoCH.dir, level: round(a.structure.lastCHoCH.level) } : null,
+        recentSwingHighs: a.swings.highs.slice(-4).map(s => round(s.price)),
+        recentSwingLows: a.swings.lows.slice(-4).map(s => round(s.price)),
+        dealingRange: { low: round(a.swingLow), eq50: round(a.eq), high: round(a.swingHigh), rangePosPct: Number(a.rangePos.toFixed(1)) },
+        unmitigatedBearOB: a.bearOB ? { low: round(a.bearOB.low), high: round(a.bearOB.high), mitigated: a.bearOB.mitigated, hasFvg: a.bearOB.hasFvg, hasBos: a.bearOB.hasBos } : null,
+        unmitigatedBullOB: a.bullOB ? { low: round(a.bullOB.low), high: round(a.bullOB.high), mitigated: a.bullOB.mitigated, hasFvg: a.bullOB.hasFvg, hasBos: a.bullOB.hasBos } : null,
+        activeBearFVG: a.bearFVG ? { low: round(a.bearFVG.low), high: round(a.bearFVG.high) } : null,
+        activeBullFVG: a.bullFVG ? { low: round(a.bullFVG.low), high: round(a.bullFVG.high) } : null,
+        liquidityPools: {
+          eqh: a.eqh ? { price: round(a.eqh.price), touches: a.eqh.touches } : null,
+          eql: a.eql ? { price: round(a.eql.price), touches: a.eql.touches } : null
+        },
+        sweeps: {
+          bullAbsorptionSweep: a.sweeps.lastBullSweep ? { sweptLevel: round(a.sweeps.lastBullSweep.sweptLevel), wickLow: round(a.sweeps.lastBullSweep.wickPrice), volX: Number(a.sweeps.lastBullSweep.volX.toFixed(2)) } : null,
+          bearInducementSweep: a.sweeps.lastBearSweep ? { sweptLevel: round(a.sweeps.lastBearSweep.sweptLevel), wickHigh: round(a.sweeps.lastBearSweep.wickPrice), volX: Number(a.sweeps.lastBearSweep.volX.toFixed(2)) } : null
+        },
+        emas: { e7: round(a.ema7), e20: round(a.ema20), e55: round(a.ema55), e100: round(a.ema100), e200: round(a.ema200) },
+        rsi: { r6: a.rsi6 ? Number(a.rsi6.toFixed(1)) : null, r14: a.rsi14 ? Number(a.rsi14.toFixed(1)) : null, r24: a.rsi24 ? Number(a.rsi24.toFixed(1)) : null },
+        atr: round(a.atr),
+        volRatio: Number(a.volRatio.toFixed(2)),
+        takerBuyPct: Number(a.takerPct.toFixed(1))
+      };
+      if (includeRecentCandles && rawKlines) {
+        obj.last12CandlesOHLCV = rawKlines.slice(-12).map(k => ({
+          o: round(k.o), h: round(k.h), l: round(k.l), c: round(k.c),
+          tbPct: k.v > 0 ? Math.round((k.tbv / k.v) * 100) : 50
+        }));
+      }
+      return obj;
+    }
+
     async function detectGeminiModels(apiKey) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
       const resp = await fetch(url);
@@ -2281,7 +2883,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ role: 'user', parts }],
-          generationConfig: { temperature: 0.25, responseMimeType: 'application/json' }
+          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
         })
       });
       const data = await resp.json();
@@ -2302,32 +2904,41 @@
       let model = localStorage.getItem(LS.MODEL) || 'gemini-3-flash-preview';
 
       if (!apiKey) {
-        showError('Guarda primero tu API Key de Google AI Studio (AQ. o AIza...) en la pestaña Ajustes, o usa el botón verde Motor Local SMC.');
+        showError('Guarda primero tu API Key de Google AI Studio (AQ. o AIza...) en la pestaña Ajustes, o usa el botón verde Motor Local SMC Pro.');
         return;
       }
 
       const style = $('selectEntryStyle').value;
-      const schemaPrompt = `Eres un trader institucional experto en Smart Money Concepts (SMC) e ICT. Analiza en español y responde EXCLUSIVAMENTE con un JSON válido (sin markdown ni texto extra) con esta estructura exacta:
+      const btcF = getBtcFilterSummary();
+      const schemaPrompt = `Eres un trader institucional senior especializado en Smart Money Concepts (SMC) e ICT (Order Blocks, FVGs, BOS, CHoCH, Inducement, Judas Swing, piscinas EQH/EQL y correlación BTC).
+Reglas de rigor analítico:
+1. Menciona precios EXACTOS de confluencias entre temporalidades (EMAs, Order Blocks sin mitigar, FVGs, swings decrecientes/crecientes y mechas de absorción).
+2. Evalúa explícitamente si el precio está en zona Premium, Descuento o Equilibrio 50% (advierte sobre trampas/Judas Swing si está en equilibrio).
+3. Integra el Filtro Macro de BTCUSDT en tu veredicto y gestión de riesgo.
+4. Ubica el Stop Loss (SL) de forma ESTRUCTURAL detrás del Order Block o swing protector (nunca en porcentajes arbitrarios) y ubica TP1, TP2 y TP3 en piscinas reales de liquidez (Equilibrio, EQL/EQH, SSL/BSL 15m y 1H).
+5. Responde en español EXCLUSIVAMENTE con un JSON válido (sin markdown ni texto fuera del JSON) usando esta estructura exacta:
 {
   "symbol": "PARUSDT",
   "price": 0.1120,
   "bias": "BAJISTA" | "ALCISTA" | "NEUTRAL",
-  "zone": "Premium" | "Descuento" | "Equilibrio",
-  "summary": "Resumen conciso del sesgo macro y posición actual.",
+  "zone": "Premium (Oferta)" | "Descuento (Demanda)" | "Equilibrio (50%)",
+  "btcVerdict": "ALCISTA" | "BAJISTA" | "NEUTRAL",
+  "btcDetail": "Explicación concreta de cómo BTC apoya o limita los setups en este par.",
+  "summary": "Resumen ejecutivo institucional del sesgo macro, posición en el rango y expectativa inmediata.",
   "topDown": [
-    {"tf": "1D", "bias": "BAJISTA", "text": "..."},
-    {"tf": "4H", "bias": "BAJISTA", "text": "..."},
-    {"tf": "1H", "bias": "NEUTRAL", "text": "..."}
+    {"tf": "1D", "bias": "BAJISTA", "text": "Secuencia de swings, BOS/CHoCH, EMAs y oferta/demanda diaria con precios exactos."},
+    {"tf": "4H", "bias": "BAJISTA", "text": "Estructura 4H, máximos/mínimos relevantes, confluencias con 1D y OBs."},
+    {"tf": "1H", "bias": "NEUTRAL", "text": "Estructura interna 1H, CHoCH o inducements y obstáculos de EMAs/FVG."}
   ],
-  "footprints": ["Huella institucional 1", "Huella 2"],
-  "liquidity": ["BSL ...", "SSL ..."],
-  "reading15m": "Lectura detallada en 15m.",
-  "rebound": "Análisis de posible rebote.",
+  "footprints": ["Order Block o huella institucional 1 con precio exacto", "Mecha de absorción o FVG activo con precio exacto", "Inducement / barrido de liquidez detectado"],
+  "liquidity": ["BSL / EQH arriba con precios exactos", "SSL / EQL abajo con precios exactos", "Punto de equilibrio 50% y trampa probable"],
+  "reading15m": "Lectura detallada de acción del precio en 15m (desplazamiento, compresión, RSI, taker flow).",
+  "rebound": "Escenario exacto de posible rebote o barrido de liquidez antes de continuar la tendencia.",
   "scenarios": [
-    {"label": "Escenario A: SHORT (Principal)", "side": "SHORT", "poi": "0.1138 - 0.1148", "entryPrice": 0.1142, "entryNote": "${style}", "sl": 0.1162, "tp1": 0.1105, "tp2": 0.1088, "tp3": 0.1071},
-    {"label": "Escenario B: LONG (Alternativo)", "side": "LONG", "poi": "0.1085 - 0.1094", "entryPrice": 0.1090, "entryNote": "${style}", "sl": 0.1068, "tp1": 0.1120, "tp2": 0.1148, "tp3": 0.1152}
+    {"label": "Escenario A: SHORT (Principal — Pro-tendencia)", "side": "SHORT", "poi": "0.1138 - 0.1148 (OB Bajista + FVG)", "entryPrice": 0.1142, "entryNote": "${style}", "sl": 0.1162, "tp1": 0.1105, "tp2": 0.1088, "tp3": 0.1071},
+    {"label": "Escenario B: LONG (Alternativo — Rebote SSL)", "side": "LONG", "poi": "0.1085 - 0.1094 (OB Alcista tras barrido EQL)", "entryPrice": 0.1090, "entryNote": "${style}", "sl": 0.1068, "tp1": 0.1120, "tp2": 0.1148, "tp3": 0.1152}
   ],
-  "rules": ["Regla 1", "Regla 2", "Regla 3"]
+  "rules": ["Regla clara de no operar en equilibrio", "Nivel exacto de invalidación estructural en 4H/1H", "Regla de filtro BTC y gestión de Break Even en TP1"]
 }
 Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.`;
 
@@ -2338,33 +2949,48 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.
           showError('Sube al menos una captura (1D, 4H, 1H o 15m) antes de ejecutar el análisis con IA.');
           return;
         }
-        parts.push({ text: schemaPrompt + '\n\nAnaliza las siguientes capturas multi-temporalidad:' });
+        parts.push({ text: `${schemaPrompt}\n\nContexto BTCUSDT en vivo de referencia: ${btcF.detail}\n\nAnaliza en profundidad las siguientes capturas multi-temporalidad:` });
         imgs.forEach(([tf, b64]) => {
           parts.push({ text: `Temporalidad ${tf}:` });
           parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
         });
       } else {
+        await refreshBtcContext(false);
         const d1 = analyzeTimeframeData(state.candles['1d']);
         const h4 = analyzeTimeframeData(state.candles['4h']);
         const h1 = analyzeTimeframeData(state.candles['1h']);
         const m15 = analyzeTimeframeData(state.candles['15m']);
-        if (!m15) {
+        if (!m15 || !h1 || !h4 || !d1) {
           showError('Espera a que carguen las velas en vivo de Binance para ' + state.activeSymbol + '.');
           return;
         }
         const payload = {
-          symbol: state.activeSymbol, price: m15.price, fundingRatePct: state.fundingRate,
-          '1D': { bias: d1.bias, ema20: d1.ema20, ema55: d1.ema55, ema100: d1.ema100, ema200: d1.ema200, rsi14: d1.rsi14, high40: d1.swingHigh, low40: d1.swingLow },
-          '4H': { bias: h4.bias, ema20: h4.ema20, ema55: h4.ema55, ema100: h4.ema100, ema200: h4.ema200, rsi14: h4.rsi14, high40: h4.swingHigh, low40: h4.swingLow, takerBuyPct: h4.takerPct },
-          '1H': { bias: h1.bias, ema20: h1.ema20, ema55: h1.ema55, ema200: h1.ema200, rsi14: h1.rsi14, high40: h1.swingHigh, low40: h1.swingLow },
-          '15m': { bias: m15.bias, ema7: m15.ema7, ema20: m15.ema20, ema55: m15.ema55, ema200: m15.ema200, rsi6: m15.rsi6, rsi14: m15.rsi14, high40: m15.swingHigh, low40: m15.swingLow, eq: m15.eq, rangePosPct: m15.rangePos, volRatio: m15.volRatio, takerBuyPct: m15.takerPct, bullFVG: m15.bullFVG, bearFVG: m15.bearFVG }
+          symbol: state.activeSymbol,
+          price: Number(fmtPrice(m15.price)),
+          fundingRatePct: state.fundingRate !== null ? Number(state.fundingRate.toFixed(4)) : null,
+          btcMacroFilter: {
+            price: state.btcContext.price,
+            pct24h: state.btcContext.pct24h,
+            status: btcF.status,
+            h4Bias: state.btcContext.h4?.bias || null,
+            h4Structure: state.btcContext.h4?.structure.seqLabel || null,
+            h4LastEvent: state.btcContext.h4?.structure.lastEvent || null,
+            h1Bias: state.btcContext.h1?.bias || null,
+            detail: btcF.detail
+          },
+          timeframes: {
+            '1D': serializeTfForGemini('1D', d1, false),
+            '4H': serializeTfForGemini('4H', h4, false),
+            '1H': serializeTfForGemini('1H', h1, false),
+            '15m': serializeTfForGemini('15m', m15, true, state.candles['15m'])
+          }
         };
-        parts.push({ text: schemaPrompt + '\n\nDatos en vivo de Binance Futures:\n' + JSON.stringify(payload) });
+        parts.push({ text: schemaPrompt + '\n\nTelemetría institucional SMC en vivo de Binance Futures:\n' + JSON.stringify(payload) });
       }
 
       const btn = $('btnAnalyzeGemini');
       btn.disabled = true;
-      btn.textContent = '⏳ Analizando con Gemini...';
+      btn.textContent = '⏳ Analizando estructura con Gemini...';
 
       try {
         let parsed;
@@ -2386,9 +3012,11 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.
         }
         parsed.source = `Gemini IA (${model})`;
         parsed.timestamp = new Date().toLocaleString();
+        if (!parsed.btcVerdict) parsed.btcVerdict = btcF.status;
+        if (!parsed.btcDetail) parsed.btcDetail = btcF.detail;
         renderAnalysis(parsed, true);
         haptic(20);
-        showToast('Análisis IA completado');
+        showToast('Análisis IA institucional completado');
       } catch (err) {
         showError(err.message || String(err));
       } finally {
@@ -2414,6 +3042,12 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.
         <span class="badge badge-gold">Zona: ${escapeHtml(data.zone || '--')}</span>
         <span class="badge">Estilo: ${escapeHtml($('selectEntryStyle').value)}</span>
       `;
+
+      const bv = data.btcVerdict || getBtcFilterSummary().status;
+      const bvEl = $('resBtcVerdictBadge');
+      bvEl.textContent = bv;
+      bvEl.className = 'badge ' + (String(bv).includes('ALCISTA') ? 'badge-green' : String(bv).includes('BAJISTA') ? 'badge-red' : 'badge-gold');
+      $('resBtcVerdictText').textContent = data.btcDetail || getBtcFilterSummary().detail;
 
       $('resTopDown').innerHTML = (data.topDown || []).map(t => `
         <div class="sub-card">
@@ -2512,8 +3146,10 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.
     function loadDemoTheta() {
       hideError();
       const demo = {
-        symbol: 'THETAUSDT', source: 'Demo SMC', timestamp: 'Referencia THETAUSDT',
+        symbol: 'THETAUSDT', source: 'Demo SMC Institucional', timestamp: 'Referencia THETAUSDT',
         price: 0.1120, bias: 'BAJISTA', zone: 'Equilibrio (50%)',
+        btcVerdict: 'BAJISTA',
+        btcDetail: 'Referencia con presión bajista en BTC: favorece ventas en zonas de oferta y exige confirmación estricta para cualquier rebote.',
         summary: 'THETAUSDT mantiene estructura macro bajista dominante. En 0.1120 cotiza en equilibrio exacto del rango 15m (0.1088 – 0.1152) con compresión de EMAs previa a expansión.',
         topDown: [
           { tf: '1D', bias: 'BAJISTA', text: 'BOS bajistas continuos con EMAs alineadas a la baja. EMA(20) en 0.1157 actúa como oferta principal.' },
@@ -2522,17 +3158,17 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.
         ],
         footprints: [
           'Absorción institucional en 0.0984 (1D/4H): mecha inferior extensa con pico de volumen barriendo SSL bajo 0.1000.',
-          'Inducements alcistas en 1H hacia 0.1152 – 0.1165 con rechazo inmediato sobre OB bajista.'
+          'OB Bajista + FVG en 15m (0.1135 – 0.1150) tras desplazamiento que barrió liquidez sobre 0.1152.'
         ],
         liquidity: [
-          'BSL (Arriba): Acumulada sobre 0.1152 y mecha de 1H (~0.1160).',
-          'SSL (Abajo): Acumulada bajo 0.1099, 0.1088 y mínimo 1H en 0.1071.'
+          'BSL / EQH (Arriba): Acumulada sobre 0.1152 y mecha de 1H (~0.1160).',
+          'SSL / EQL (Abajo): Acumulada bajo 0.1099, 0.1088 y mínimo 1H en 0.1071.'
         ],
         reading15m: 'Tras barrer 0.1152 produjo desplazamiento bajista hasta 0.1099 dejando FVG y OB bajista en 0.1135 – 0.1150.',
         rebound: 'Posible rebote técnico desde 0.1088 si barre SSL sin perder 0.1071.',
         scenarios: [
-          { label: 'Escenario A: SHORT (Principal)', side: 'SHORT', poi: '0.1138 – 0.1148', entryPrice: 0.1142, entryNote: 'Rechazo / CHoCH 1m-5m', sl: 0.1162, tp1: 0.1105, tp2: 0.1088, tp3: 0.1071 },
-          { label: 'Escenario B: LONG (Rebote SSL)', side: 'LONG', poi: '0.1085 – 0.1094', entryPrice: 0.1090, entryNote: 'Mecha rechazo > 0.1095', sl: 0.1068, tp1: 0.1120, tp2: 0.1148, tp3: 0.1152 }
+          { label: 'Escenario A: SHORT (Principal)', side: 'SHORT', poi: '0.1138 – 0.1148 (OB Bajista + FVG)', entryPrice: 0.1142, entryNote: 'Rechazo / CHoCH 1m-5m', sl: 0.1162, tp1: 0.1105, tp2: 0.1088, tp3: 0.1071 },
+          { label: 'Escenario B: LONG (Rebote SSL)', side: 'LONG', poi: '0.1085 – 0.1094 (Demanda + Barrido EQL)', entryPrice: 0.1090, entryNote: 'Mecha rechazo > 0.1095', sl: 0.1068, tp1: 0.1120, tp2: 0.1148, tp3: 0.1152 }
         ],
         rules: [
           'No entrar en 0.1120 (equilibrio del rango, riesgo de Judas Swing).',
@@ -2577,9 +3213,12 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.
 
     function populateModelSelect(models, current) {
       const sel = $('selectModel');
-      const defaults = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+      const defaults = ['gemini-3-flash-preview', 'gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.0-flash'];
       const merged = Array.from(new Set([...(models || []), ...defaults]));
-      sel.innerHTML = merged.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      sel.innerHTML = merged.map(m => {
+        const label = m === 'gemini-2.5-pro' ? `${m} (Máxima profundidad SMC)` : m === 'gemini-3-flash-preview' ? `${m} (Rápido — Recomendado)` : m;
+        return `<option value="${escapeHtml(m)}">${escapeHtml(label)}</option>`;
+      }).join('');
       if (current && merged.includes(current)) sel.value = current;
     }
 
@@ -2618,6 +3257,7 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.
     // ==================== EVENT WIRING ====================
     $('btnTopRefresh').addEventListener('click', () => {
       haptic(10);
+      refreshBtcContext(true);
       if (state.activeTab === 'market') loadMarketEcosystem();
       else fetchSymbolAllTF(state.activeSymbol, true);
     });
@@ -2674,8 +3314,15 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.
       updateCandleCloseTimer();
     });
 
+    $('btnToggleSmcOverlay').addEventListener('click', () => {
+      haptic(6);
+      state.smcOverlayVisible = !state.smcOverlayVisible;
+      $('btnToggleSmcOverlay').classList.toggle('on', state.smcOverlayVisible);
+      drawChart();
+    });
+
     $('emaToggles').addEventListener('click', (e) => {
-      const btn = e.target.closest('.ema-btn');
+      const btn = e.target.closest('[data-ema]');
       if (!btn) return;
       haptic(6);
       const k = parseInt(btn.dataset.ema, 10);
@@ -2757,7 +3404,7 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.
       if (!d) return;
       const lines = [
         `📊 PLAN SMC — ${d.symbol} (${d.bias})`,
-        `Precio ref: ${fmtPrice(d.price, d.symbol)} | Zona: ${d.zone}`,
+        `Precio ref: ${fmtPrice(d.price, d.symbol)} | Zona: ${d.zone} | Filtro BTC: ${d.btcVerdict || '--'}`,
         '',
         ...d.scenarios.map(s => `${s.label}\n• POI: ${s.poi}\n• Entrada: ${fmtPrice(s.entryPrice, d.symbol)}\n• SL: ${fmtPrice(s.sl, d.symbol)}\n• TP1: ${fmtPrice(s.tp1, d.symbol)} | TP2: ${fmtPrice(s.tp2, d.symbol)} | TP3: ${fmtPrice(s.tp3, d.symbol)}`)
       ].join('\n');
@@ -2868,6 +3515,7 @@ Todos los valores price, entryPrice, sl, tp1, tp2, tp3 deben ser números puros.
       updateTopBar();
 
       loadMarketEcosystem();
+      refreshBtcContext(true);
       fetchSymbolAllTF(state.activeSymbol, true);
     }
 
