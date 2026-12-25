@@ -34,8 +34,8 @@
       --purple: #A78BFA;
       --radius: 14px;
       --radius-sm: 10px;
-      --nav-h: 64px;
-      --topbar-h: 54px;
+      --topbar-h: 48px;
+      --topnav-h: 50px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -75,7 +75,7 @@
     button { cursor: pointer; border: none; background: none; }
     svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 
-    /* ==================== NATIVE APP SHELL ==================== */
+    /* ==================== NATIVE APP SHELL (TOP NAV) ==================== */
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -97,10 +97,10 @@
       justify-content: space-between;
       gap: 10px;
       min-height: calc(var(--topbar-h) + env(safe-area-inset-top));
-      padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
-      background: rgba(11, 14, 17, 0.96);
-      border-bottom: 1px solid var(--border);
-      z-index: 30;
+      padding: calc(7px + env(safe-area-inset-top)) 12px 6px;
+      background: rgba(11, 14, 17, 0.98);
+      border-bottom: 1px solid var(--border-soft);
+      z-index: 35;
     }
     .top-brand {
       display: flex;
@@ -109,9 +109,9 @@
       min-width: 0;
     }
     .top-logo {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       background: var(--gold-dim);
       border: 1px solid rgba(240, 185, 11, 0.45);
       display: flex;
@@ -122,7 +122,7 @@
     }
     .top-title-wrap { min-width: 0; }
     .top-title {
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: -0.2px;
       white-space: nowrap;
@@ -133,7 +133,7 @@
       gap: 6px;
     }
     .top-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-dim);
       white-space: nowrap;
       overflow: hidden;
@@ -146,9 +146,9 @@
       flex-shrink: 0;
     }
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       display: inline-flex;
@@ -159,7 +159,65 @@
     }
     .icon-btn:active { transform: scale(0.92); background: var(--bg-card-2); }
 
-    /* Update Banner (inside shell under topbar) */
+    /* Fixed Top Navigation Bar (4 Tabs right below header) */
+    .top-nav {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: stretch;
+      min-height: var(--topnav-h);
+      padding: 4px 6px 0;
+      background: rgba(16, 20, 26, 0.98);
+      border-bottom: 1px solid var(--border);
+      z-index: 34;
+    }
+    .nav-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px 6px;
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 600;
+      border-bottom: 2.5px solid transparent;
+      transition: color 0.15s, border-color 0.18s, transform 0.1s;
+    }
+    .nav-item:active { transform: scale(0.94); }
+    .nav-item .nav-icon-wrap {
+      width: 38px;
+      height: 24px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s;
+      position: relative;
+    }
+    .nav-item.active {
+      color: var(--gold);
+      font-weight: 700;
+      border-bottom-color: var(--gold);
+    }
+    .nav-item.active .nav-icon-wrap {
+      background: var(--gold-dim);
+    }
+    .nav-dot {
+      display: none;
+      position: absolute;
+      top: 1px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+    .nav-dot.show { display: block; }
+
+    /* Update Banner (inside shell under top nav) */
     .update-banner {
       display: none;
       flex-shrink: 0;
@@ -174,14 +232,14 @@
     }
     .update-banner.show { display: flex; }
 
-    /* Internal Scrollable Viewport */
+    /* Internal Scrollable Viewport (extra bottom space clears Netlify badge) */
     .app-viewport {
       flex: 1;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      padding: 12px 12px 24px;
+      padding: 12px 12px calc(76px + env(safe-area-inset-bottom));
       position: relative;
     }
     .app-viewport::-webkit-scrollbar { width: 4px; }
@@ -197,63 +255,6 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    /* Fixed Bottom Navigation Bar */
-    .bottom-nav {
-      flex-shrink: 0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      align-items: center;
-      min-height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-      background: rgba(16, 20, 26, 0.98);
-      border-top: 1px solid var(--border);
-      z-index: 40;
-    }
-    .nav-item {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 6px 4px;
-      border-radius: 12px;
-      color: var(--text-dim);
-      font-size: 11px;
-      font-weight: 600;
-      transition: color 0.15s, transform 0.1s;
-    }
-    .nav-item:active { transform: scale(0.93); }
-    .nav-item .nav-icon-wrap {
-      width: 44px;
-      height: 28px;
-      border-radius: 99px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.18s;
-      position: relative;
-    }
-    .nav-item.active {
-      color: var(--gold);
-      font-weight: 700;
-    }
-    .nav-item.active .nav-icon-wrap {
-      background: var(--gold-dim);
-    }
-    .nav-dot {
-      display: none;
-      position: absolute;
-      top: 3px;
-      right: 8px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 6px var(--green);
-    }
-    .nav-dot.show { display: block; }
 
     /* ==================== SHARED COMPONENTS ==================== */
     .card {
@@ -876,10 +877,10 @@
       margin-bottom: 8px;
     }
 
-    /* Toast (above bottom nav) */
+    /* Toast (safely positioned above Netlify badge area) */
     .toast {
       position: fixed;
-      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+      bottom: calc(env(safe-area-inset-bottom) + 74px);
       left: 50%;
       transform: translateX(-50%) translateY(30px);
       opacity: 0;
@@ -913,7 +914,7 @@
     <header class="top-bar">
       <div class="top-brand">
         <div class="top-logo">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 6-7"/>
           </svg>
         </div>
@@ -922,16 +923,45 @@
             <span id="topBarTitle">Mercado Futures</span>
             <span id="topSourceBadge" class="badge badge-gold">USDT-M</span>
           </div>
-          <div id="topBarSub" class="top-sub">SMC Top-Down Analyzer · v1.1</div>
+          <div id="topBarSub" class="top-sub">SMC Top-Down Analyzer · v1.1.1</div>
         </div>
       </div>
       <div class="top-actions">
         <button id="btnInstallApp" class="btn btn-gold btn-install" style="padding:6px 10px;font-size:11.5px">Instalar</button>
         <button id="btnTopRefresh" class="icon-btn" title="Actualizar datos">
-          <svg id="iconTopRefresh" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <svg id="iconTopRefresh" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         </button>
       </div>
     </header>
+
+    <!-- FIXED TOP NAVIGATION BAR (4 TABS) -->
+    <nav class="top-nav" aria-label="Navegación principal">
+      <button class="nav-item active" data-nav="market">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <span>Mercado</span>
+      </button>
+      <button class="nav-item" data-nav="chart">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        </span>
+        <span>Gráfico</span>
+      </button>
+      <button class="nav-item" data-nav="analysis">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="analysisNavDot" class="nav-dot"></span>
+        </span>
+        <span>Análisis</span>
+      </button>
+      <button class="nav-item" data-nav="settings">
+        <span class="nav-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span>Ajustes</span>
+      </button>
+    </nav>
 
     <!-- PWA AUTO-UPDATE BANNER -->
     <div id="updateBanner" class="update-banner">
@@ -1281,7 +1311,7 @@
           <div class="setting-row">
             <div class="setting-info">
               <strong>Versión instalada</strong>
-              <span>SMC Top-Down Analyzer v1.1 Native UI</span>
+              <span>SMC Top-Down Analyzer v1.1.1 Top-Nav UI</span>
             </div>
             <button id="btnForceReload" class="btn" style="padding:6px 10px;font-size:11.5px">Buscar actualización</button>
           </div>
@@ -1297,35 +1327,6 @@
         </div>
       </section>
     </main>
-
-    <!-- FIXED BOTTOM NAVIGATION BAR -->
-    <nav class="bottom-nav" aria-label="Navegación principal">
-      <button class="nav-item active" data-nav="market">
-        <span class="nav-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </span>
-        <span>Mercado</span>
-      </button>
-      <button class="nav-item" data-nav="chart">
-        <span class="nav-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
-        </span>
-        <span>Gráfico</span>
-      </button>
-      <button class="nav-item" data-nav="analysis">
-        <span class="nav-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span id="analysisNavDot" class="nav-dot"></span>
-        </span>
-        <span>Análisis</span>
-      </button>
-      <button class="nav-item" data-nav="settings">
-        <span class="nav-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </span>
-        <span>Ajustes</span>
-      </button>
-    </nav>
   </div>
 
   <div id="toast" class="toast"></div>
